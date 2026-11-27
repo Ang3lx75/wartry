@@ -1,0 +1,36 @@
+---
+type: note
+tags: [wartry, decisoes]
+created: 2026-11-25
+updated: 2026-11-27
+status: growing
+summary: Registo das escolhas feitas no projeto e o motivo.
+---
+# Decisões
+
+| Data | Decisão | Porquê |
+|---|---|---|
+| 23/11/2026 | App em **Flutter** | Uma só base de código para Android (e iOS mais tarde) |
+| 24/11/2026 | Começar com **produtos falsos** (`mock_products.dart`) | Construir a interface antes de ter base de dados |
+| 24/11/2026 | **Firebase** como backend (planeado) | Produtos, imagens (Storage) e contas de utilizador |
+| 25/11/2026 | Paleta fechada de **3 cores** | Identidade visual própria — ver [[Paleta de cores]] |
+| 25/11/2026 | Textos em **português de Portugal** e preço `29,90 €` | Público português |
+
+| 25/11/2026 | Login feito primeiro com **contas locais** (`LocalAuthService`), atrás de um molde `AuthService` | Dá para ver e testar os ecrãs já; o Firebase entra depois trocando uma linha |
+| 25/11/2026 | Palavra-passe com **mínimo de 6 caracteres** | É o mínimo do Firebase Auth |
+
+| 26/11/2026 | Identificador Android **`pt.wartry.app`** | Nome próprio da marca; a Play Store não aceita `com.example` e mudar depois obriga a refazer o Firebase |
+| 26/11/2026 | Configurar o Firebase **à mão na consola** (sem Firebase CLI) | Não há Node.js instalado; o `google-services.json` chega para Android |
+| 26/11/2026 | Se o Firebase falhar ao arrancar, **usa contas locais** | A app nunca deixa de abrir, e os testes não precisam de internet |
+
+| 26/11/2026 | Carrinho **na memória** por agora; máximo 10 unidades por linha | Primeiro a interface; guardar na conta vem com o Firestore |
+| 26/11/2026 | Finalizar compra **exige conta** | Uma encomenda tem de estar ligada a alguém |
+
+| 26/11/2026 | Produtos vêm do **Firestore** (coleção `products`); se falhar, usa `mock_products` | A loja abre sempre, mesmo sem internet, e os testes não precisam do Firebase |
+| 26/11/2026 | A app **enche o Firestore sozinha** (só em modo debug) se a coleção estiver vazia | Não há Firebase CLI para importar dados; assim não é preciso escrever os 8 produtos à mão |
+
+| 27/11/2026 | Regras do Firestore: **produtos só de leitura**, tudo o resto fechado | Ninguém pode mudar preços ou apagar produtos pela app; os produtos mudam-se na consola |
+
+> Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.
+
+Ver também: [[Histórico]]

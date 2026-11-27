@@ -1,0 +1,334 @@
+import 'package:material_ui/material_ui.dart';
+import '../services/auth_service.dart';
+import '../theme/app_colors.dart';
+import '../widgets/app_text_field.dart';
+
+/// Ecrã "Criar conta": nome, email, palavra-passe e confirmação.
+class SignUpScreen extends StatefulWidget {
+  final AuthService auth;
+  const SignUpScreen({super.key, required this.auth});
+
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => _error = null);
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _loading = true);
+    try {
+      await widget.auth.signUp(
+        name: _name.text,
+        email: _email.text,
+        password: _password.text,
+      );
+      if (!mounted) return;
+      _showWelcome(context, 'Conta criada. Bem-vindo, ${_name.text.trim()}!');
+      Navigator.of(context).pop();
+    } on AuthException catch (e) {
+      setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuthLayout(
+      title: 'Criar conta',
+      subtitle: 'Guarda os teus favoritos e faz encomendas.',
+      formKey: _formKey,
+      error: _error,
+      fields: [
+        AppTextField(
+          label: 'Nome',
+          icon: Icons.person_outline,
+          controller: _name,
+          validator: AuthValidators.name,
+          textInputAction: TextInputAction.next,
+        ),
+        AppTextField(
+          label: 'Email',
+          icon: Icons.mail_outline,
+          controller: _email,
+          validator: AuthValidators.email,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+        ),
+        AppTextField(
+          label: 'Palavra-passe',
+          icon: Icons.lock_outline,
+          controller: _password,
+          validator: AuthValidators.password,
+          isPassword: true,
+          textInputAction: TextInputAction.next,
+        ),
+        AppTextField(
+          label: 'Confirmar palavra-passe',
+          icon: Icons.lock_outline,
+          controller: _confirm,
+          isPassword: true,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          validator: (value) => value != _password.text
+              ? 'As palavras-passe não são iguais.'
+              : null,
+        ),
+      ],
+      buttonLabel: 'Criar conta',
+      loading: _loading,
+      onSubmit: _submit,
+      switchText: 'Já tens conta?',
+      switchAction: 'Entrar',
+      onSwitch: () => Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => LoginScreen(auth: widget.auth)),
+      ),
+    );
+  }
+}
+
+/// Ecrã "Entrar": email e palavra-passe.
+class LoginScreen extends StatefulWidget {
+  final AuthService auth;
+  const LoginScreen({super.key, required this.auth});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => _error = null);
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _loading = true);
+    try {
+      await widget.auth.signIn(email: _email.text, password: _password.text);
+      if (!mounted) return;
+      final name = widget.auth.currentUser?.name ?? '';
+      _showWelcome(context, 'Olá de novo, $name!');
+      Navigator.of(context).pop();
+    } on AuthException catch (e) {
+      setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuthLayout(
+      title: 'Entrar',
+      subtitle: 'Bem-vindo de volta à Wartry.',
+      formKey: _formKey,
+      error: _error,
+      fields: [
+        AppTextField(
+          label: 'Email',
+          icon: Icons.mail_outline,
+          controller: _email,
+          validator: AuthValidators.email,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+        ),
+        AppTextField(
+          label: 'Palavra-passe',
+          icon: Icons.lock_outline,
+          controller: _password,
+          validator: (v) =>
+              (v == null || v.isEmpty) ? 'Escreve a tua palavra-passe.' : null,
+          isPassword: true,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+        ),
+      ],
+      buttonLabel: 'Entrar',
+      loading: _loading,
+      onSubmit: _submit,
+      switchText: 'Ainda não tens conta?',
+      switchAction: 'Criar conta',
+      onSwitch: () => Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => SignUpScreen(auth: widget.auth)),
+      ),
+    );
+  }
+}
+
+void _showWelcome(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.oliva,
+        content: Text(message, style: const TextStyle(color: AppColors.bege)),
+      ),
+    );
+}
+
+/// Aspeto comum aos dois ecrãs: título, campos, erro, botão e link de troca.
+class _AuthLayout extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final GlobalKey<FormState> formKey;
+  final List<Widget> fields;
+  final String? error;
+  final String buttonLabel;
+  final bool loading;
+  final VoidCallback onSubmit;
+  final String switchText;
+  final String switchAction;
+  final VoidCallback onSwitch;
+
+  const _AuthLayout({
+    required this.title,
+    required this.subtitle,
+    required this.formKey,
+    required this.fields,
+    required this.error,
+    required this.buttonLabel,
+    required this.loading,
+    required this.onSubmit,
+    required this.switchText,
+    required this.switchAction,
+    required this.onSwitch,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        child: Form(
+          key: formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.bege,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(subtitle, style: const TextStyle(color: AppColors.bege)),
+              const SizedBox(height: 28),
+              for (final field in fields) ...[
+                field,
+                const SizedBox(height: 14),
+              ],
+
+              // Erro vindo do serviço (ex.: email já usado)
+              if (error != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.oliva,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: AppColors.bege),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          error!,
+                          style: const TextStyle(color: AppColors.bege),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 52,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.bege,
+                    foregroundColor: AppColors.ameixa,
+                    disabledBackgroundColor: AppColors.bege,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onPressed: loading ? null : onSubmit,
+                  child: loading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: AppColors.ameixa,
+                          ),
+                        )
+                      : Text(buttonLabel),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Wrap em vez de Row: se não couber numa linha, passa para a seguinte
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(switchText, style: const TextStyle(color: AppColors.bege)),
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: AppColors.bege),
+                    onPressed: onSwitch,
+                    child: Text(
+                      switchAction,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AppColors.bege,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

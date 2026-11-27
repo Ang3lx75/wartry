@@ -1,0 +1,51 @@
+---
+type: guide
+tags: [wartry, firebase, firestore]
+created: 2026-11-26
+updated: 2026-11-26
+summary: Como criar a base de dados Firestore e pôr lá os produtos da loja.
+---
+# Firestore - Produtos
+
+Os produtos da loja vivem na coleção **`products`** do Firestore (projeto `wartry-115ea`).
+
+## 1. Criar a base de dados (só uma vez)
+1. Abre a [consola do Firebase](https://console.firebase.google.com) → projeto **wartry-115ea**.
+2. Menu **Build → Firestore Database → Criar base de dados**.
+3. Escolhe **modo de teste** (deixa ler e escrever durante uns dias).
+4. Região: **Europa (eur3)**.
+
+## 2. Encher os produtos
+1. Abre a app em **modo debug** (`flutter run`) uma vez.
+2. A app vê que a coleção está vazia e escreve lá os 8 produtos falsos.
+3. Na consola deve aparecer a coleção `products` com 8 documentos.
+
+## 3. Apertar as regras (depois do passo 2)
+Em **Firestore → Regras**, cola isto e publica:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /products/{id} { allow read: if true; allow write: if false; }
+  }
+}
+```
+
+> ⚠️ Com estas regras a app já não consegue escrever produtos sozinha (o enchimento em debug deixa de funcionar). Produtos novos passam a ser criados à mão na consola.
+
+## Campos de cada produto
+| Campo | Tipo | Exemplo |
+|---|---|---|
+| `name` | texto | T-shirt Oversize Preta |
+| `category` | texto | T-shirts |
+| `price` | número | 19.9 |
+| `sizes` | lista | S, M, L, XL |
+| `imageUrl` | texto (opcional) | link do Firebase Storage |
+
+O id do documento é o id do produto.
+
+## Plano B
+Se alguma coisa falhar (sem internet, Firebase desligado, demora mais de 8 segundos), a app mostra os **produtos falsos** de `mock_products.dart`. A loja abre sempre.
+
+Ver também: [[Firebase - Configurar]], [[Estrutura do código]], [[Wartry - Visão geral]]

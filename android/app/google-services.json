@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "560575728603",
+    "project_id": "wartry-115ea",
+    "storage_bucket": "wartry-115ea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:560575728603:android:cf0c6f03a8f9485e96b5fe",
+        "android_client_info": {
+          "package_name": "pt.wartry.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_1zDY4t7A3eZU7dPMR6bVgb82wYoJZJc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

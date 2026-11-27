@@ -1,0 +1,225 @@
+{
+  "main": {
+    "id": "6e3af8f197acf0ac",
+    "type": "split",
+    "children": [
+      {
+        "id": "2e99982bd0275d57",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0dfd1ceff12ecae5",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Próximos passos.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Próximos passos"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "b8664413dbfeb686",
+    "type": "split",
+    "children": [
+      {
+        "id": "11f40679b0c868a1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "8c7ae4a1f06fb046",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de ficheiros"
+            }
+          },
+          {
+            "id": "e2658fa56d112099",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Procurar"
+            }
+          },
+          {
+            "id": "7a3a2c8b22454672",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "21f57c28473c53ec",
+    "type": "split",
+    "children": [
+      {
+        "id": "cf4d4a553fc0d93b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0334a6c473b58a89",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Próximos passos.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Links inversos"
+            }
+          },
+          {
+            "id": "696f417f89cfeae4",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "00 Início.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Links Externos"
+            }
+          },
+          {
+            "id": "bd3f1e7fecc67bc8",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "6fd81f563043df80",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Todas as propriedades"
+            }
+          },
+          {
+            "id": "2a182c2068d10cbe",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "00 Início.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Índice"
+            }
+          },
+          {
+            "id": "7e5f03f276ea8f90",
+            "type": "leaf",
+            "state": {
+              "type": "file-properties",
+              "state": {
+                "file": "Próximos passos.md"
+              },
+              "icon": "lucide-info",
+              "title": "Propriedades do ficheiro"
+            }
+          }
+        ],
+        "currentTab": 5
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir Quick Switcher": false,
+      "graph:Abrir Visualização de diagrama de grafo": false,
+      "canvas:Criar novo Canvas": false,
+      "daily-notes:Abrir nota de hoje": false,
+      "templates:Inserir templates": false,
+      "command-palette:Abrir paleta de comando": false,
+      "bases:Criar nova base": false
+    }
+  },
+  "active": "0dfd1ceff12ecae5",
+  "lastOpenFiles": [
+    "Histórico.md.tmp.30028.4b27c7caefe2",
+    "Paleta de cores.md",
+    "Ideias.md",
+    "Histórico.md",
+    "Firestore - Produtos.md",
+    "Firebase - Configurar.md",
+    "Estrutura do código.md",
+    "Decisões.md",
+    "00 Início.md",
+    "Próximos passos.md",
+    "Wartry - Visão geral.md",
+    "Firestore - Produtos.md.tmp.11900.deef2589ef62",
+    "Histórico.md.tmp.21668.640ce4eac351",
+    "Estrutura do código.md.tmp.3736.44605e4ea3ad",
+    "Sem título.canvas",
+    "Sem título 1.md",
+    "Sem título.md",
+    "Bem-vindo.md"
+  ]
+}

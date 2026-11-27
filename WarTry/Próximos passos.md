@@ -1,0 +1,46 @@
+---
+type: note
+tags: [wartry, tarefas]
+created: 2026-11-25
+updated: 2026-11-27
+summary: Sugestões ordenadas do que fazer a seguir na Wartry.
+---
+# Próximos passos
+
+Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
+
+## 🔥 Agora (rápido)
+- [x] **Corrigir o teste** `test/widget_test.dart` — feito a 25/11/2026: 4 testes (título e produtos, categoria, pesquisa vazia, favorito). Correr com `flutter test`.
+- [x] **Ecrã de detalhe do produto** — feito a 25/11/2026: imagem grande, nome, preço, tamanhos, coração e botão "Adicionar ao carrinho" (por agora só mostra uma mensagem; falta o carrinho a sério).
+- [x] **Ecrã Favoritos** — feito a 25/11/2026: grelha com os favoritos, contador, mensagem quando está vazio e botão "Ver produtos".
+
+## 🛒 Depois (o coração da loja)
+- [x] **Carrinho** — feito a 26/11/2026: linhas com tamanho e quantidade (− / +, caixote), total em €, contador no saco, "Ver carrinho" na mensagem, "Entrar para finalizar" se não houver sessão.
+- [ ] **Pagamentos / encomendas** — o "Finalizar compra" por agora só avisa que vem em breve.
+- [ ] **Guardar estado** — favoritos e carrinho não se perderem ao fechar a app (ex.: `shared_preferences`).
+- [ ] **Gestão de estado** — passar a lógica do `HomeScreen` para um `provider`/`riverpod` quando houver carrinho + favoritos partilhados entre ecrãs.
+
+## ☁️ Firebase
+- [x] Código do Firebase na app (pacotes, `FirebaseAuthService`, Gradle) — feito a 26/11/2026.
+- [x] Projeto Firebase `wartry-115ea` criado e `google-services.json` na app — 26/11/2026. A app liga-se ao Firebase no emulador.
+- [x] Produtos no **Firestore** em vez de `mock_products.dart` — feito a 26/11/2026 (código; falta criar a base de dados na consola — ver [[Firestore - Produtos]]).
+- [x] Criar a base de dados **Firestore** na consola e abrir a app em debug uma vez (enche os produtos) — feito a 27/11/2026 (base `(default)`, eur3, modo de teste; app aberta no Xiaomi). ✅ Confirmado na consola: a coleção `products` tem os 8 documentos.
+- [x] **Instalar a app no telemóvel a sério** (Xiaomi) — feito a 27/11/2026.
+- [x] Apertar as **regras do Firestore** (produtos só leitura) — feito a 27/11/2026: leitura livre, escrita bloqueada; tudo o resto fechado.
+- [ ] Quando houver encomendas/favoritos na nuvem, acrescentar regras para essas coleções (só o dono lê/escreve).
+- [ ] Imagens no **Firebase Storage** (preenche `imageUrl`).
+- [x] **Ecrãs de login** (Entrar / Criar conta / Perfil) — feito a 25/11/2026 com contas **locais** (só em memória).
+- [x] **Ligar o login ao Firebase Auth** — código feito a 26/11/2026; liga-se sozinho quando o `google-services.json` estiver em `android/app/`.
+- [x] Conta criada no emulador aparece na consola em **Authentication → Usuários** — confirmado a 26/11/2026.
+- [ ] "Esqueci-me da palavra-passe" (fica fácil com o Firebase).
+
+## 🎨 Polimento
+- [ ] Logótipo e ícone da app com as cores da [[Paleta de cores]].
+- [ ] Ecrã de arranque (splash) ameixa.
+- [ ] Ordenar por preço / novidades.
+- [ ] Mudar a `description` do `pubspec.yaml` e o `README.md` (ainda dizem "A new Flutter project").
+
+## 🧰 Organização
+- [ ] Pôr o projeto no **Git** (ainda não é um repositório) — dá para voltar atrás se algo partir.
+
+Ver também: [[Ideias]], [[Wartry - Visão geral]]
