@@ -41,6 +41,8 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 - [ ] Mudar a `description` do `pubspec.yaml` e o `README.md` (ainda dizem "A new Flutter project").
 
 ## 🧰 Organização
-- [ ] Pôr o projeto no **Git** (ainda não é um repositório) — dá para voltar atrás se algo partir.
+- [x] Pôr o projeto no **Git** — feito a 27/11/2026 (primeiro commit `a613c01`). Dá para voltar atrás se algo partir.
+- [x] Enviar para o **GitHub** — feito a 27/11/2026 com o **GitHub Desktop**: repositório privado `Ang3lx75/wartry`.
+- [ ] Depois de cada bloco de trabalho, no GitHub Desktop: escrever uma frase em baixo à esquerda → **Commit to main** → **Push origin**.
 
 Ver também: [[Ideias]], [[Wartry - Visão geral]]

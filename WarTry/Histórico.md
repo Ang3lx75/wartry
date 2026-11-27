@@ -48,6 +48,8 @@ summary: Linha do tempo do que já foi feito na Wartry.
 - 📱 App instalada e aberta no **telemóvel a sério** (Xiaomi), em modo debug — encheu a coleção `products`.
 - ✅ Confirmado na consola do Firebase: a coleção `products` tem os **8 produtos**.
 - 🔒 **Regras do Firestore publicadas**: `products` só de leitura (ninguém altera pela app); o resto da base de dados fica fechado. Fim do "modo de teste".
+- 🗂️ Projeto posto no **Git**: primeiro commit `a613c01` ("Primeiro commit: app Wartry", 165 ficheiros). Antes, verificado que não há ficheiros secretos (chaves, `.env`, `local.properties`).
+- ☁️ Projeto publicado no **GitHub** com o GitHub Desktop: repositório privado `Ang3lx75/wartry`. Confirmado que o `main` do computador e o do GitHub estão iguais.
 
 > Reconstruído a partir dos ficheiros do projeto — se faltar algo, acrescenta.
 

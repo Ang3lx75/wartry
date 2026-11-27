@@ -30,6 +30,9 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 | 26/11/2026 | A app **enche o Firestore sozinha** (só em modo debug) se a coleção estiver vazia | Não há Firebase CLI para importar dados; assim não é preciso escrever os 8 produtos à mão |
 
 | 27/11/2026 | Regras do Firestore: **produtos só de leitura**, tudo o resto fechado | Ninguém pode mudar preços ou apagar produtos pela app; os produtos mudam-se na consola |
+| 27/11/2026 | Código no **Git** e no **GitHub**, em repositório **privado** | Cópia de segurança e histórico de alterações; privado porque é um projeto pessoal e inclui a configuração do Firebase |
+| 27/11/2026 | O `google-services.json` **fica no repositório** | Sem ele a app não compila; não é uma palavra-passe — quem protege os dados são as regras do Firestore |
+| 27/11/2026 | Enviar alterações com o **GitHub Desktop** | Mais simples que a linha de comandos; não há `gh` instalado |
 
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.
 
