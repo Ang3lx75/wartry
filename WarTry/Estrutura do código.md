@@ -21,8 +21,13 @@ lib/
 ├── services/cart_service.dart → carrinho: CartItem (produto + tamanho + quantidade) e CartService (adicionar, −/+, total)
 ├── services/local_storage.dart → LocalStorage: SharedPrefsStorage (telemóvel) e MemoryStorage (testes)
 ├── services/firestore_storage.dart → FirestoreStorage: favoritos e carrinho da conta em users/{uid}/favorites e /cart
+├── models/order.dart          → encomenda: Order, OrderLine, ShippingAddress, OrderStatus, PaymentMethod
+├── services/order_service.dart → molde OrderService + LocalOrderService (memória)
+├── services/firestore_order_service.dart → encomendas na coleção `orders` do Firestore
 ├── state/providers.dart       → Riverpod: serviços, dados da loja, favoritos, carrinho, separador aberto
 ├── screens/cart_view.dart     → separador Carrinho (lista, total, finalizar)
+├── screens/checkout_screen.dart → Finalizar compra (morada, pagamento na entrega) e "Encomenda feita!"
+├── screens/orders_screen.dart → As minhas encomendas (lista que abre com peças e morada)
 ├── screens/auth_screens.dart  → ecrãs Entrar e Criar conta
 ├── widgets/app_text_field.dart→ campo de texto bege (com olho para palavras-passe)
 ├── screens/home_screen.dart   → ecrã principal: pesquisa, categorias, grelha e barra de baixo

@@ -16,7 +16,11 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 
 ## 🛒 Depois (o coração da loja)
 - [x] **Carrinho** — feito a 26/11/2026: linhas com tamanho e quantidade (− / +, caixote), total em €, contador no saco, "Ver carrinho" na mensagem, "Entrar para finalizar" se não houver sessão.
-- [ ] **Pagamentos / encomendas** — o "Finalizar compra" por agora só avisa que vem em breve.
+- [x] **Encomendas** — feito a 02/12/2026: checkout com morada e pagamento na entrega, grava em `orders`, "As minhas encomendas" no Perfil.
+- [ ] **Publicar `firestore.rules`** outra vez na consola (a regra de `orders` agora exige `status == pendente`).
+- [ ] Testar uma encomenda no telemóvel e ver o documento em `orders` na consola.
+- [ ] Pagamentos online (MB Way / cartão, ex.: Stripe) — por agora só pagamento na entrega.
+- [ ] Mudar o estado das encomendas (enviada/entregue) — por agora só na consola.
 - [x] **Guardar estado** — feito a 01/12/2026: favoritos e carrinho gravados com `shared_preferences` a cada alteração **e** quando a app vai para segundo plano ou fecha.
 - [x] **Gestão de estado** — feito a 02/12/2026 com **Riverpod**: `lib/state/providers.dart` (favoritos, carrinho, separador, dados da loja); `HomeScreen` e detalhe leem daí.
 

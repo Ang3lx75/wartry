@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/order.dart';
 import '../models/product.dart';
 import '../services/auth_service.dart';
 import '../services/cart_service.dart';
 import '../services/local_storage.dart';
+import '../services/order_service.dart';
 import '../services/product_service.dart';
 
 // ---------------------------------------------------------------------------
@@ -22,6 +24,11 @@ final authServiceProvider = Provider<AuthService>((ref) {
 /// De onde vêm os produtos (Firestore ou lista falsa).
 final productServiceProvider = Provider<ProductService>(
   (ref) => MockProductService(),
+);
+
+/// Onde se guardam as encomendas (Firestore ou memória).
+final orderServiceProvider = Provider<OrderService>(
+  (ref) => LocalOrderService(),
 );
 
 /// Onde se guardam favoritos e carrinho sem sessão (telemóvel ou memória).
@@ -214,6 +221,18 @@ final cartProvider = Provider<CartService>((ref) {
     cart.dispose();
   });
   return cart;
+});
+
+// ---------------------------------------------------------------------------
+// Encomendas
+// ---------------------------------------------------------------------------
+
+/// Encomendas da conta com sessão (vazio sem sessão). Volta a carregar ao
+/// mudar de conta ou com `ref.invalidate(ordersProvider)` depois de encomendar.
+final ordersProvider = FutureProvider<List<Order>>((ref) {
+  final uid = ref.watch(currentUserIdProvider);
+  if (uid == null) return Future.value(const <Order>[]);
+  return ref.watch(orderServiceProvider).fetchOrders(uid);
 });
 
 // ---------------------------------------------------------------------------

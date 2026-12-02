@@ -21,7 +21,9 @@ service cloud.firestore {
     // O dono cria (com o próprio uid) e lê as suas; a app não altera nem apaga.
     match /orders/{orderId} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pendente';
       allow update, delete: if false;
     }
 

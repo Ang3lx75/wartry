@@ -15,12 +15,16 @@ class CartView extends StatelessWidget {
   /// Abre o ecrã Entrar (para quem quer finalizar sem conta).
   final VoidCallback onLogin;
 
+  /// Abre o ecrã Finalizar compra (com sessão iniciada).
+  final VoidCallback onCheckout;
+
   const CartView({
     super.key,
     required this.cart,
     required this.auth,
     required this.onBrowse,
     required this.onLogin,
+    required this.onCheckout,
   });
 
   static const TextStyle _textoClaro = TextStyle(color: AppColors.bege);
@@ -30,18 +34,7 @@ class CartView extends StatelessWidget {
       onLogin();
       return;
     }
-    // Os pagamentos ainda não existem: dizemos isso com honestidade.
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          backgroundColor: AppColors.oliva,
-          content: Text(
-            'Os pagamentos chegam em breve. O teu carrinho fica guardado.',
-            style: TextStyle(color: AppColors.bege),
-          ),
-        ),
-      );
+    onCheckout();
   }
 
   @override

@@ -40,6 +40,8 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 | 02/12/2026 | Dados do utilizador em `users/{uid}/...`; encomendas em `orders` com `userId`, só criadas pela app (sem alterar/apagar) | Uma regra cobre favoritos e carrinho; uma encomenda feita não deve poder ser mudada pelo cliente |
 | 02/12/2026 | Ao entrar, favoritos/carrinho de visitante **juntam-se** à conta (mesma peça soma quantidades) e o telemóvel fica limpo; ao sair, a app fica vazia | Quem enche o carrinho e carrega em "Entrar para finalizar" não pode perder as peças; os dados da conta não devem ficar à vista depois de sair |
 
+| 02/12/2026 | Encomendas em `orders` com **pagamento na entrega**; guardam nome e preço do momento; carrinho só se esvazia depois de o servidor confirmar | Pagamentos online precisam de conta num fornecedor (Stripe/MB Way) e servidor; assim a loja já aceita encomendas e o preço não muda se o produto mudar |
+
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.
 
 Ver também: [[Histórico]]

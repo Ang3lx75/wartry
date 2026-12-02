@@ -52,6 +52,8 @@ Entradas antigas (23/11 a 25/11): [[Histórico - Arquivo]].
 
 - 🔒 Publicadas na consola as regras novas do `firestore.rules` (`users/{uid}` só o dono; `orders` criar/ler pelo dono).
 
+- 📦 **Encomendas**: "Finalizar compra" abre o `CheckoutScreen` (morada, código postal 1234-567, telemóvel, pagamento na entrega, resumo) → grava em `orders` (`FirestoreOrderService`; `LocalOrderService` nos testes) → ecrã "Encomenda feita!" e carrinho vazio. Perfil → "As minhas encomendas" (`OrdersScreen`). Regra `orders` passa a exigir `status == pendente` ao criar (falta publicar). +5 testes; 46 passam.
+
 > Reconstruído a partir dos ficheiros do projeto — se faltar algo, acrescenta.
 
 Ver também: [[Próximos passos]], [[Decisões]]

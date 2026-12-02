@@ -8,6 +8,8 @@ import '../services/auth_service.dart';
 import '../services/cart_service.dart';
 import 'auth_screens.dart';
 import 'cart_view.dart';
+import 'checkout_screen.dart';
+import 'orders_screen.dart';
 import 'product_detail_screen.dart';
 
 /// Ecrã principal com os 4 separadores. O estado partilhado (produtos,
@@ -187,6 +189,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           auth: ref.watch(authServiceProvider),
           onBrowse: () => _goTo(HomeTab.inicio),
           onLogin: _openLogin,
+          onCheckout: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+          ),
         );
       default:
         // Reconstrói sozinho quando alguém entra ou sai da conta
@@ -438,6 +443,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         const SizedBox(height: 4),
         Text(user.email, textAlign: TextAlign.center, style: _textoClaro),
         const SizedBox(height: 32),
+        FilledButton.icon(
+          style: buttonStyle,
+          icon: const Icon(Icons.receipt_long_outlined),
+          label: const Text('As minhas encomendas'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const OrdersScreen()),
+          ),
+        ),
+        const SizedBox(height: 12),
         OutlinedButton.icon(
           style: outlineStyle,
           icon: const Icon(Icons.logout),

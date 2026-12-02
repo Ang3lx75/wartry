@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'screens/home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/firebase_auth_service.dart';
+import 'services/firestore_order_service.dart';
 import 'services/firestore_product_service.dart';
 import 'services/firestore_storage.dart';
+import 'services/order_service.dart';
 import 'services/product_service.dart';
 import 'services/local_storage.dart';
 import 'state/providers.dart';
@@ -19,6 +21,7 @@ Future<void> main() async {
     MyApp(
       auth: firebaseOk ? FirebaseAuthService() : LocalAuthService(),
       products: firebaseOk ? FirestoreProductService() : MockProductService(),
+      orders: firebaseOk ? FirestoreOrderService() : LocalOrderService(),
       storage: SharedPrefsStorage(),
       // Com sessão iniciada, favoritos e carrinho vão para a conta no Firestore.
       cloudStorage: firebaseOk ? FirestoreStorage.new : null,
@@ -45,6 +48,9 @@ class MyApp extends StatelessWidget {
   /// De onde vêm os produtos. Se não for dado, usa a lista falsa.
   final ProductService? products;
 
+  /// Onde se guardam as encomendas. Se não for dado, ficam na memória.
+  final OrderService? orders;
+
   /// Onde se guardam favoritos e carrinho. Se não for dado, fica na memória.
   final LocalStorage? storage;
 
@@ -56,6 +62,7 @@ class MyApp extends StatelessWidget {
     super.key,
     this.auth,
     this.products,
+    this.orders,
     this.storage,
     this.cloudStorage,
   });
@@ -69,6 +76,7 @@ class MyApp extends StatelessWidget {
         if (auth != null) authServiceProvider.overrideWithValue(auth!),
         if (products != null)
           productServiceProvider.overrideWithValue(products!),
+        if (orders != null) orderServiceProvider.overrideWithValue(orders!),
         if (storage != null) localStorageProvider.overrideWithValue(storage!),
         if (cloudStorage != null)
           cloudStorageFactoryProvider.overrideWithValue(cloudStorage),
