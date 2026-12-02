@@ -20,6 +20,7 @@ lib/
 ├── services/firestore_product_service.dart → lê os produtos do Firestore (com plano B: mock_products)
 ├── services/cart_service.dart → carrinho: CartItem (produto + tamanho + quantidade) e CartService (adicionar, −/+, total)
 ├── services/local_storage.dart → LocalStorage: SharedPrefsStorage (telemóvel) e MemoryStorage (testes)
+├── services/firestore_storage.dart → FirestoreStorage: favoritos e carrinho da conta em users/{uid}/favorites e /cart
 ├── state/providers.dart       → Riverpod: serviços, dados da loja, favoritos, carrinho, separador aberto
 ├── screens/cart_view.dart     → separador Carrinho (lista, total, finalizar)
 ├── screens/auth_screens.dart  → ecrãs Entrar e Criar conta

@@ -27,12 +27,16 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 - [x] Criar a base de dados **Firestore** na consola e abrir a app em debug uma vez (enche os produtos) — feito a 27/11/2026 (base `(default)`, eur3, modo de teste; app aberta no Xiaomi). ✅ Confirmado na consola: a coleção `products` tem os 8 documentos.
 - [x] **Instalar a app no telemóvel a sério** (Xiaomi) — feito a 27/11/2026.
 - [x] Apertar as **regras do Firestore** (produtos só leitura) — feito a 27/11/2026: leitura livre, escrita bloqueada; tudo o resto fechado.
-- [ ] Quando houver encomendas/favoritos na nuvem, acrescentar regras para essas coleções (só o dono lê/escreve).
+- [x] Regras para encomendas/favoritos (só o dono lê/escreve) — escritas a 02/12/2026 em `firestore.rules` (ver [[Firestore - Produtos]]).
+- [x] Favoritos e carrinho **na nuvem** com sessão iniciada — código feito a 02/12/2026 (`FirestoreStorage`; ao entrar, o que havia sem sessão passa para a conta).
+- [x] **Publicar `firestore.rules`** na consola — feito a 02/12/2026 (regras de `users/` e `orders` em vigor).
+- [ ] Testar no telemóvel: entrar, pôr favorito/carrinho, sair e voltar a entrar (e noutro telemóvel com a mesma conta).
 - [ ] Imagens no **Firebase Storage** (preenche `imageUrl`).
 - [x] **Ecrãs de login** (Entrar / Criar conta / Perfil) — feito a 25/11/2026 com contas **locais** (só em memória).
 - [x] **Ligar o login ao Firebase Auth** — código feito a 26/11/2026; liga-se sozinho quando o `google-services.json` estiver em `android/app/`.
 - [x] Conta criada no emulador aparece na consola em **Authentication → Usuários** — confirmado a 26/11/2026.
-- [ ] "Esqueci-me da palavra-passe" (fica fácil com o Firebase).
+- [x] "Esqueci-me da palavra-passe" — feito a 02/12/2026 (código + testes).
+- [ ] Testar o email de recuperação no telemóvel com uma conta real (ver se chega e se não cai no spam).
 
 ## 🎨 Polimento
 - [ ] Logótipo e ícone da app com as cores da [[Paleta de cores]].

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/app_user.dart';
 
 /// Erro com uma mensagem pronta a mostrar ao utilizador.
@@ -29,6 +30,9 @@ abstract class AuthService extends ChangeNotifier {
 
   Future<void> signIn({required String email, required String password});
 
+  /// Envia um email com um link para escolher uma palavra-passe nova.
+  Future<void> sendPasswordReset({required String email});
+
   Future<void> signOut();
 }
 
@@ -51,7 +55,7 @@ class LocalAuthService extends AuthService {
     if (_accounts.containsKey(key)) {
       throw const AuthException('Já existe uma conta com este email.');
     }
-    final user = AppUser(name: name.trim(), email: email.trim());
+    final user = AppUser(id: key, name: name.trim(), email: email.trim());
     _accounts[key] = _LocalAccount(user, password);
     _currentUser = user;
     notifyListeners();
@@ -65,6 +69,14 @@ class LocalAuthService extends AuthService {
     }
     _currentUser = account.user;
     notifyListeners();
+  }
+
+  /// As contas locais não têm email a sério: só confirmamos que a conta existe.
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    if (!_accounts.containsKey(email.trim().toLowerCase())) {
+      throw const AuthException('Não há nenhuma conta com este email.');
+    }
   }
 
   @override

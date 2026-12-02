@@ -1,10 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'screens/home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/firebase_auth_service.dart';
 import 'services/firestore_product_service.dart';
+import 'services/firestore_storage.dart';
 import 'services/product_service.dart';
 import 'services/local_storage.dart';
 import 'state/providers.dart';
@@ -13,11 +15,15 @@ import 'theme/app_colors.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final firebaseOk = await _initFirebase();
-  runApp(MyApp(
-    auth: firebaseOk ? FirebaseAuthService() : LocalAuthService(),
-    products: firebaseOk ? FirestoreProductService() : MockProductService(),
-    storage: SharedPrefsStorage(),
-  ));
+  runApp(
+    MyApp(
+      auth: firebaseOk ? FirebaseAuthService() : LocalAuthService(),
+      products: firebaseOk ? FirestoreProductService() : MockProductService(),
+      storage: SharedPrefsStorage(),
+      // Com sessão iniciada, favoritos e carrinho vão para a conta no Firestore.
+      cloudStorage: firebaseOk ? FirestoreStorage.new : null,
+    ),
+  );
 }
 
 /// Tenta ligar ao Firebase. Se ainda não estiver configurado
@@ -42,7 +48,17 @@ class MyApp extends StatelessWidget {
   /// Onde se guardam favoritos e carrinho. Se não for dado, fica na memória.
   final LocalStorage? storage;
 
-  const MyApp({super.key, this.auth, this.products, this.storage});
+  /// Cria o armazenamento na nuvem de uma conta. Se não for dado, tudo fica
+  /// no [storage] mesmo com sessão iniciada.
+  final LocalStorage Function(String uid)? cloudStorage;
+
+  const MyApp({
+    super.key,
+    this.auth,
+    this.products,
+    this.storage,
+    this.cloudStorage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +70,8 @@ class MyApp extends StatelessWidget {
         if (products != null)
           productServiceProvider.overrideWithValue(products!),
         if (storage != null) localStorageProvider.overrideWithValue(storage!),
+        if (cloudStorage != null)
+          cloudStorageFactoryProvider.overrideWithValue(cloudStorage),
       ],
       child: _buildApp(),
     );

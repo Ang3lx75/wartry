@@ -2,7 +2,7 @@
 type: guide
 tags: [wartry, firebase, firestore]
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-12-02
 summary: Como criar a base de dados Firestore e pôr lá os produtos da loja.
 ---
 # Firestore - Produtos
@@ -33,6 +33,13 @@ service cloud.firestore {
 ```
 
 > ⚠️ Com estas regras a app já não consegue escrever produtos sozinha (o enchimento em debug deixa de funcionar). Produtos novos passam a ser criados à mão na consola.
+
+### 3b. Regras completas (favoritos, carrinho e encomendas)
+O ficheiro `firestore.rules` na raiz do projeto tem a versão completa. Cola-se na consola (Firestore → Regras) quando o código passar a guardar estes dados na nuvem:
+- `products` — leitura livre, escrita bloqueada.
+- `users/{uid}/...` (ex.: `favorites`, `cart`) — só o dono (a conta com sessão iniciada) lê e escreve.
+- `orders/{id}` com campo `userId` — o dono cria (com o próprio uid) e lê as suas; ninguém altera nem apaga pela app.
+- Tudo o resto fechado.
 
 ## Campos de cada produto
 | Campo | Tipo | Exemplo |

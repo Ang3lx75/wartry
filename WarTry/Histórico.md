@@ -44,6 +44,13 @@ Entradas antigas (23/11 a 25/11): [[Histórico - Arquivo]].
 ### 02/12/2026
 - 🧠 **Gestão de estado com Riverpod** (`flutter_riverpod`): novo `lib/state/providers.dart` com serviços, dados da loja, favoritos, carrinho e separador aberto. O `MyApp` embrulha tudo num `ProviderScope`; `HomeScreen` e detalhe do produto leem os providers (o detalhe já não recebe callbacks).
 - Novo `test/state_test.dart` (+4 testes); 37 testes passam e o `flutter analyze` está limpo.
+- 🔑 **"Esqueci-me da palavra-passe"**: link no ecrã Entrar → novo `ForgotPasswordScreen` (traz o email já escrito). `AuthService.sendPasswordReset`; no Firebase usa `sendPasswordResetEmail` (email em português). +2 testes; 39 passam.
+
+- 🔒 **Regras do Firestore para dados do utilizador** em `firestore.rules`: `users/{uid}/**` só o dono; `orders` o dono cria e lê, ninguém altera/apaga. Ainda não publicadas (as coleções não existem). Ver [[Firestore - Produtos]].
+
+- ☁️ **Favoritos e carrinho na nuvem**: com sessão iniciada vão para `users/{uid}/favorites` e `users/{uid}/cart` (`FirestoreStorage`, grava só diferenças). Ao entrar, o que havia sem sessão junta-se à conta e o telemóvel fica limpo; ao sair, fica vazio. `AppUser` ganhou `id`. +2 testes; 41 passam.
+
+- 🔒 Publicadas na consola as regras novas do `firestore.rules` (`users/{uid}` só o dono; `orders` criar/ler pelo dono).
 
 > Reconstruído a partir dos ficheiros do projeto — se faltar algo, acrescenta.
 

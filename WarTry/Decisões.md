@@ -36,6 +36,9 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 
 | 01/12/2026 | Gravar favoritos e carrinho também **ao sair da app** (`WidgetsBindingObserver`), mas nunca antes de terminarem de carregar | Garante que nada se perde se o Android fechar a app; e evita gravar listas vazias por cima do que estava guardado |
 | 02/12/2026 | **Riverpod** (sem geração de código) para o estado partilhado; pesquisa e categoria ficam locais no `HomeScreen` | Carrinho, favoritos e separador são usados por vários ecrãs sem passar callbacks; o `MyApp(auth, products, storage)` continua igual e troca os serviços com `overrides`, por isso os testes não mudaram |
+| 02/12/2026 | Recuperar palavra-passe com Firebase: `user-not-found` conta como sucesso e a mensagem é genérica ("Se houver uma conta…") | Não revelar que emails têm conta; nas contas locais dá erro, para os testes apanharem o caso |
+| 02/12/2026 | Dados do utilizador em `users/{uid}/...`; encomendas em `orders` com `userId`, só criadas pela app (sem alterar/apagar) | Uma regra cobre favoritos e carrinho; uma encomenda feita não deve poder ser mudada pelo cliente |
+| 02/12/2026 | Ao entrar, favoritos/carrinho de visitante **juntam-se** à conta (mesma peça soma quantidades) e o telemóvel fica limpo; ao sair, a app fica vazia | Quem enche o carrinho e carrega em "Entrar para finalizar" não pode perder as peças; os dados da conta não devem ficar à vista depois de sair |
 
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.
 
