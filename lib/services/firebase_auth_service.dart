@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../models/app_user.dart';
 import 'auth_service.dart';
 
@@ -12,7 +13,7 @@ class FirebaseAuthService extends AuthService {
   AppUser? _currentUser;
 
   FirebaseAuthService({FirebaseAuth? auth})
-      : _auth = auth ?? FirebaseAuth.instance {
+    : _auth = auth ?? FirebaseAuth.instance {
     _currentUser = _toAppUser(_auth.currentUser);
     // O Firebase avisa sempre que alguém entra ou sai (e lembra-se da sessão
     // mesmo depois de fechares a app).
@@ -38,7 +39,11 @@ class FirebaseAuthService extends AuthService {
       );
       await result.user?.updateDisplayName(name.trim());
       // O nome só é gravado depois de a conta existir, por isso atualizamos à mão.
-      _currentUser = AppUser(name: name.trim(), email: email.trim());
+      _currentUser = AppUser(
+        id: result.user!.uid,
+        name: name.trim(),
+        email: email.trim(),
+      );
       notifyListeners();
     } on FirebaseAuthException catch (e) {
       throw AuthException(_message(e.code));
@@ -58,6 +63,19 @@ class FirebaseAuthService extends AuthService {
   }
 
   @override
+  Future<void> sendPasswordReset({required String email}) async {
+    try {
+      // O email do Firebase chega em português.
+      await _auth.setLanguageCode('pt');
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      // Não dizemos se a conta existe (evita que se adivinhem emails alheios).
+      if (e.code == 'user-not-found') return;
+      throw AuthException(_message(e.code));
+    }
+  }
+
+  @override
   Future<void> signOut() => _auth.signOut();
 
   @override
@@ -72,7 +90,7 @@ class FirebaseAuthService extends AuthService {
     final name = (user.displayName?.isNotEmpty ?? false)
         ? user.displayName!
         : email.split('@').first;
-    return AppUser(name: name, email: email);
+    return AppUser(id: user.uid, name: name, email: email);
   }
 
   /// Traduz os códigos de erro do Firebase para mensagens em português.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_text_field.dart';
@@ -173,6 +174,21 @@ class _LoginScreenState extends State<LoginScreen> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _submit(),
         ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.bege),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ForgotPasswordScreen(
+                  auth: widget.auth,
+                  initialEmail: _email.text,
+                ),
+              ),
+            ),
+            child: const Text('Esqueci-me da palavra-passe'),
+          ),
+        ),
       ],
       buttonLabel: 'Entrar',
       loading: _loading,
@@ -182,6 +198,83 @@ class _LoginScreenState extends State<LoginScreen> {
       onSwitch: () => Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => SignUpScreen(auth: widget.auth)),
       ),
+    );
+  }
+}
+
+/// Pede o email e manda um link para escolher uma palavra-passe nova.
+class ForgotPasswordScreen extends StatefulWidget {
+  final AuthService auth;
+  final String initialEmail;
+  const ForgotPasswordScreen({
+    super.key,
+    required this.auth,
+    this.initialEmail = '',
+  });
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final _email = TextEditingController(text: widget.initialEmail.trim());
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => _error = null);
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _loading = true);
+    try {
+      await widget.auth.sendPasswordReset(email: _email.text);
+      if (!mounted) return;
+      _showWelcome(
+        context,
+        'Se houver uma conta com ${_email.text.trim()}, enviámos um link '
+        'para mudares a palavra-passe. Vê também o spam.',
+      );
+      Navigator.of(context).pop();
+    } on AuthException catch (e) {
+      setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuthLayout(
+      title: 'Recuperar acesso',
+      subtitle:
+          'Enviamos-te um email com um link para escolheres '
+          'uma palavra-passe nova.',
+      formKey: _formKey,
+      error: _error,
+      fields: [
+        AppTextField(
+          label: 'Email',
+          icon: Icons.mail_outline,
+          controller: _email,
+          validator: AuthValidators.email,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+        ),
+      ],
+      buttonLabel: 'Enviar link',
+      loading: _loading,
+      onSubmit: _submit,
+      switchText: 'Lembraste-te?',
+      switchAction: 'Entrar',
+      onSwitch: () => Navigator.of(context).pop(),
     );
   }
 }
@@ -310,9 +403,14 @@ class _AuthLayout extends StatelessWidget {
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(switchText, style: const TextStyle(color: AppColors.bege)),
+                  Text(
+                    switchText,
+                    style: const TextStyle(color: AppColors.bege),
+                  ),
                   TextButton(
-                    style: TextButton.styleFrom(foregroundColor: AppColors.bege),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.bege,
+                    ),
                     onPressed: onSwitch,
                     child: Text(
                       switchAction,

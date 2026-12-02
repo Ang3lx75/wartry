@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Produtos: leitura livre; só se mudam na consola.
+    match /products/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Dados de cada utilizador: users/{uid}/favorites/{productId}, users/{uid}/cart/{linha}
+    // Só o dono lê e escreve.
+    match /users/{uid}/{document=**} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Encomendas: orders/{orderId} com campo `userId`.
+    // O dono cria (com o próprio uid) e lê as suas; a app não altera nem apaga.
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Tudo o resto fica fechado (por omissão).
+  }
+}

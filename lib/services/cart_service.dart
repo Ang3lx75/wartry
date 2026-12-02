@@ -16,7 +16,8 @@ class CartItem {
 /// O carrinho de compras. Os ecrãs ouvem-no e atualizam-se sozinhos
 /// quando algo muda (graças ao ChangeNotifier).
 ///
-/// Por agora vive só na memória; perde-se ao fechar a app.
+/// É guardado no dispositivo (ver `local_storage.dart`) através de
+/// [toEntries] e [restore], para não se perder ao fechar a app.
 class CartService extends ChangeNotifier {
   final List<CartItem> _items = [];
 
@@ -69,6 +70,36 @@ class CartService extends ChangeNotifier {
 
   void clear() {
     _items.clear();
+    notifyListeners();
+  }
+
+  /// Converte o carrinho numa lista simples que se pode guardar.
+  List<Map<String, dynamic>> toEntries() => [
+        for (final item in _items)
+          {
+            'productId': item.product.id,
+            'size': item.size,
+            'quantity': item.quantity,
+          },
+      ];
+
+  /// Volta a encher o carrinho a partir do que foi guardado.
+  /// Produtos que já não existem na loja são ignorados.
+  void restore(List<Product> products, List<Map<String, dynamic>> entries) {
+    _items.clear();
+    for (final entry in entries) {
+      final id = entry['productId'];
+      final size = entry['size'];
+      final quantity = entry['quantity'];
+      if (id is! String || size is! String || quantity is! int) continue;
+      final matches = products.where((p) => p.id == id);
+      if (matches.isEmpty || quantity < 1) continue;
+      _items.add(CartItem(
+        product: matches.first,
+        size: size,
+        quantity: quantity > maxQuantity ? maxQuantity : quantity,
+      ));
+    }
     notifyListeners();
   }
 

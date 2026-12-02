@@ -1,6 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import '../models/product.dart';
-import '../services/product_service.dart';
+import '../state/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/product_card.dart';
 import '../services/auth_service.dart';
@@ -9,19 +10,18 @@ import 'auth_screens.dart';
 import 'cart_view.dart';
 import 'product_detail_screen.dart';
 
-class HomeScreen extends StatefulWidget {
-  final AuthService? auth;
-
-  /// De onde vêm os produtos: Firestore (main.dart) ou, nos testes, a lista falsa.
-  final ProductService? products;
-
-  const HomeScreen({super.key, this.auth, this.products});
+/// Ecrã principal com os 4 separadores. O estado partilhado (produtos,
+/// favoritos, carrinho, separador aberto) vem dos providers em
+/// `state/providers.dart`; aqui só fica a pesquisa e a categoria.
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with WidgetsBindingObserver {
   static const List<String> _categories = [
     'Todos',
     'T-shirts',
@@ -34,46 +34,38 @@ class _HomeScreenState extends State<HomeScreen> {
   // Estilo de texto claro, para os textos soltos sobre o fundo ameixa
   static const TextStyle _textoClaro = TextStyle(color: AppColors.bege);
 
-  int _currentIndex = 0;
   String _selectedCategory = 'Todos';
   String _searchQuery = '';
-  final Set<String> _favoriteIds = {};
 
-  // Sistema de contas: vem do main.dart (Firebase) ou, nos testes, é local.
-  late final AuthService _auth = widget.auth ?? LocalAuthService();
-
-  // Carrinho de compras (partilhado com o ecrã de detalhe)
-  final CartService _cart = CartService();
-
-  // Produtos da loja: começam vazios e chegam do serviço ao abrir o ecrã.
-  late final ProductService _productService =
-      widget.products ?? MockProductService();
-  List<Product> _products = [];
-  bool _loading = true;
+  AuthService get _auth => ref.read(authServiceProvider);
+  CartService get _cart => ref.read(cartProvider);
 
   @override
   void initState() {
     super.initState();
-    _loadProducts();
+    WidgetsBinding.instance.addObserver(this);
   }
 
-  Future<void> _loadProducts() async {
-    final result = await _productService.fetchProducts();
-    if (!mounted) return; // o ecrã pode ter fechado entretanto
-    setState(() {
-      _products = result;
-      _loading = false;
-    });
+  // Ao sair da app (ir para segundo plano ou fechar), grava tudo outra vez.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      saveAll(ref); // só grava depois de carregar
+    }
   }
 
   @override
   void dispose() {
-    _auth.dispose();
-    _cart.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  void _openCart() => setState(() => _currentIndex = 2);
+  void _goTo(int tab) => ref.read(homeTabProvider.notifier).select(tab);
+
+  void _openCart() => _goTo(HomeTab.carrinho);
 
   /// Ícone do saco com o número de peças por cima (se houver alguma).
   Widget _bagIcon(IconData icon, {required Color badgeColor, required Color textColor}) {
@@ -101,8 +93,8 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
   /// Produtos depois de aplicar a categoria e a pesquisa.
-  List<Product> get _filteredProducts {
-    return _products.where((product) {
+  List<Product> _filter(List<Product> all) {
+    return all.where((product) {
       final matchesCategory =
           _selectedCategory == 'Todos' || product.category == _selectedCategory;
       final matchesSearch =
@@ -111,32 +103,20 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
   }
 
-  void _toggleFavorite(String productId) {
-    setState(() {
-      if (_favoriteIds.contains(productId)) {
-        _favoriteIds.remove(productId);
-      } else {
-        _favoriteIds.add(productId);
-      }
-    });
-  }
+  void _toggleFavorite(String productId) =>
+      ref.read(favoritesProvider.notifier).toggle(productId);
 
   void _openDetail(Product product) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => ProductDetailScreen(
-          product: product,
-          isFavorite: _favoriteIds.contains(product.id),
-          onFavoriteTap: () => _toggleFavorite(product.id),
-          cart: _cart,
-          onOpenCart: _openCart,
-        ),
+        builder: (context) => ProductDetailScreen(product: product),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final currentIndex = ref.watch(homeTabProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -156,12 +136,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: _buildBody(),
+      body: _buildBody(currentIndex),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
-        },
+        selectedIndex: currentIndex,
+        onDestinationSelected: _goTo,
         destinations: [
           const NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -197,30 +175,31 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBody() {
-    switch (_currentIndex) {
-      case 0:
+  Widget _buildBody(int currentIndex) {
+    switch (currentIndex) {
+      case HomeTab.inicio:
         return _buildCatalog();
-      case 1:
+      case HomeTab.favoritos:
         return _buildFavorites();
-      case 2:
+      case HomeTab.carrinho:
         return CartView(
-          cart: _cart,
-          auth: _auth,
-          onBrowse: () => setState(() => _currentIndex = 0),
+          cart: ref.watch(cartProvider),
+          auth: ref.watch(authServiceProvider),
+          onBrowse: () => _goTo(HomeTab.inicio),
           onLogin: _openLogin,
         );
       default:
         // Reconstrói sozinho quando alguém entra ou sai da conta
         return ListenableBuilder(
-          listenable: _auth,
+          listenable: ref.watch(authServiceProvider),
           builder: (context, _) => _buildProfile(),
         );
     }
   }
 
   Widget _buildCatalog() {
-    final products = _filteredProducts;
+    final loading = ref.watch(storeDataProvider).isLoading;
+    final products = _filter(ref.watch(productsProvider));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         // Grelha de produtos
         Expanded(
-          child: _loading
+          child: loading
               ? const Center(
                   child: CircularProgressIndicator(color: AppColors.bege),
                 )
@@ -301,8 +280,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Separador Favoritos: só os produtos com coração.
   Widget _buildFavorites() {
-    final favorites =
-        _products.where((p) => _favoriteIds.contains(p.id)).toList();
+    final favoriteIds = ref.watch(favoritesProvider);
+    final favorites = ref
+        .watch(productsProvider)
+        .where((p) => favoriteIds.contains(p.id))
+        .toList();
 
     if (favorites.isEmpty) {
       return Center(
@@ -334,7 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   backgroundColor: AppColors.bege,
                   foregroundColor: AppColors.ameixa,
                 ),
-                onPressed: () => setState(() => _currentIndex = 0),
+                onPressed: () => _goTo(HomeTab.inicio),
                 child: const Text('Ver produtos'),
               ),
             ],
@@ -468,6 +450,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Grelha de 2 colunas usada no Início e nos Favoritos.
   Widget _buildProductGrid(List<Product> products) {
+    final favoriteIds = ref.watch(favoritesProvider);
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       itemCount: products.length,
@@ -481,7 +464,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final product = products[index];
         return ProductCard(
           product: product,
-          isFavorite: _favoriteIds.contains(product.id),
+          isFavorite: favoriteIds.contains(product.id),
           onFavoriteTap: () => _toggleFavorite(product.id),
           onTap: () => _openDetail(product),
         );

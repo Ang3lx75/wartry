@@ -33,23 +33,39 @@ void main() {
   group('Serviço de contas (LocalAuthService)', () {
     test('criar conta inicia sessão', () async {
       final auth = LocalAuthService();
-      await auth.signUp(name: 'Ana', email: 'Ana@Exemplo.pt', password: '123456');
+      await auth.signUp(
+        name: 'Ana',
+        email: 'Ana@Exemplo.pt',
+        password: '123456',
+      );
       expect(auth.isLoggedIn, isTrue);
       expect(auth.currentUser!.name, 'Ana');
     });
 
     test('não deixa repetir o email (sem ligar a maiúsculas)', () async {
       final auth = LocalAuthService();
-      await auth.signUp(name: 'Ana', email: 'ana@exemplo.pt', password: '123456');
+      await auth.signUp(
+        name: 'Ana',
+        email: 'ana@exemplo.pt',
+        password: '123456',
+      );
       expect(
-        () => auth.signUp(name: 'Outra', email: 'ANA@exemplo.pt', password: '654321'),
+        () => auth.signUp(
+          name: 'Outra',
+          email: 'ANA@exemplo.pt',
+          password: '654321',
+        ),
         throwsA(isA<AuthException>()),
       );
     });
 
     test('entrar com palavra-passe errada falha', () async {
       final auth = LocalAuthService();
-      await auth.signUp(name: 'Ana', email: 'ana@exemplo.pt', password: '123456');
+      await auth.signUp(
+        name: 'Ana',
+        email: 'ana@exemplo.pt',
+        password: '123456',
+      );
       await auth.signOut();
       expect(
         () => auth.signIn(email: 'ana@exemplo.pt', password: 'errada'),
@@ -57,6 +73,20 @@ void main() {
       );
       await auth.signIn(email: 'ana@exemplo.pt', password: '123456');
       expect(auth.isLoggedIn, isTrue);
+    });
+
+    test('recuperar palavra-passe só aceita contas que existem', () async {
+      final auth = LocalAuthService();
+      await auth.signUp(
+        name: 'Ana',
+        email: 'ana@exemplo.pt',
+        password: '123456',
+      );
+      await auth.sendPasswordReset(email: ' ANA@exemplo.pt ');
+      expect(
+        () => auth.sendPasswordReset(email: 'outra@exemplo.pt'),
+        throwsA(isA<AuthException>()),
+      );
     });
 
     test('regras dos campos', () {
@@ -105,8 +135,7 @@ void main() {
     expect(find.text('Escreve o teu email.'), findsOneWidget);
 
     // Email mau, palavra-passe curta e confirmação diferente
-    await fillSignUp(tester,
-        email: 'ana', password: '123', confirm: 'outra');
+    await fillSignUp(tester, email: 'ana', password: '123', confirm: 'outra');
     await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
     await tester.pump();
     expect(find.text('Este email não parece válido.'), findsOneWidget);
@@ -150,5 +179,30 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Criar conta'));
     await tester.pumpAndSettle();
     expect(field('Confirmar palavra-passe'), findsOneWidget);
+  });
+
+  testWidgets('Esqueci-me da palavra-passe traz o email e volta ao Entrar', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Entrar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Email'), 'ninguem@exemplo.pt');
+
+    await tester.tap(find.text('Esqueci-me da palavra-passe'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recuperar acesso'), findsOneWidget);
+    expect(find.text('ninguem@exemplo.pt'), findsOneWidget);
+
+    // Conta local inexistente → mostra o erro e fica no ecrã
+    await tester.tap(find.widgetWithText(FilledButton, 'Enviar link'));
+    await tester.pumpAndSettle();
+    expect(find.text('Não há nenhuma conta com este email.'), findsOneWidget);
+
+    // "Entrar" volta ao ecrã anterior
+    await tester.tap(find.widgetWithText(TextButton, 'Entrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recuperar acesso'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:wartry/main.dart';
+import 'package:wartry/services/local_storage.dart';
 
 /// Abre a app num ecrã do tamanho de um telemóvel (360 x 780).
 Future<void> pumpApp(WidgetTester tester) async {
@@ -130,5 +131,24 @@ void main() {
     await tester.pump();
 
     expect(find.byIcon(Icons.favorite), findsOneWidget);
+  });
+
+  testWidgets('Ao sair da app volta a gravar os favoritos', (tester) async {
+    final storage = MemoryStorage();
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MyApp(storage: storage));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.favorite_border).first);
+    await tester.pump();
+
+    // Apaga o que foi gravado no toque, para provar que a saída grava de novo.
+    await storage.saveFavorites(<String>{});
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+
+    expect(await storage.loadFavorites(), isNotEmpty);
   });
 }
