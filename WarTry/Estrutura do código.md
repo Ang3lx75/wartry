@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, codigo]
 created: 2026-11-25
-updated: 2026-11-26
+updated: 2026-12-02
 status: growing
 summary: Mapa dos ficheiros em lib/ e o papel de cada um.
 ---
@@ -19,6 +19,8 @@ lib/
 ├── services/product_service.dart → molde ProductService + MockProductService (produtos falsos)
 ├── services/firestore_product_service.dart → lê os produtos do Firestore (com plano B: mock_products)
 ├── services/cart_service.dart → carrinho: CartItem (produto + tamanho + quantidade) e CartService (adicionar, −/+, total)
+├── services/local_storage.dart → LocalStorage: SharedPrefsStorage (telemóvel) e MemoryStorage (testes)
+├── state/providers.dart       → Riverpod: serviços, dados da loja, favoritos, carrinho, separador aberto
 ├── screens/cart_view.dart     → separador Carrinho (lista, total, finalizar)
 ├── screens/auth_screens.dart  → ecrãs Entrar e Criar conta
 ├── widgets/app_text_field.dart→ campo de texto bege (com olho para palavras-passe)

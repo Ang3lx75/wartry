@@ -1,10 +1,13 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'screens/home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/firebase_auth_service.dart';
 import 'services/firestore_product_service.dart';
 import 'services/product_service.dart';
+import 'services/local_storage.dart';
+import 'state/providers.dart';
 import 'theme/app_colors.dart';
 
 Future<void> main() async {
@@ -13,6 +16,7 @@ Future<void> main() async {
   runApp(MyApp(
     auth: firebaseOk ? FirebaseAuthService() : LocalAuthService(),
     products: firebaseOk ? FirestoreProductService() : MockProductService(),
+    storage: SharedPrefsStorage(),
   ));
 }
 
@@ -35,10 +39,27 @@ class MyApp extends StatelessWidget {
   /// De onde vêm os produtos. Se não for dado, usa a lista falsa.
   final ProductService? products;
 
-  const MyApp({super.key, this.auth, this.products});
+  /// Onde se guardam favoritos e carrinho. Se não for dado, fica na memória.
+  final LocalStorage? storage;
+
+  const MyApp({super.key, this.auth, this.products, this.storage});
 
   @override
   Widget build(BuildContext context) {
+    // O estado da app (carrinho, favoritos, separador) vive nos providers
+    // de `state/providers.dart`; aqui só se escolhe que serviços usam.
+    return ProviderScope(
+      overrides: [
+        if (auth != null) authServiceProvider.overrideWithValue(auth!),
+        if (products != null)
+          productServiceProvider.overrideWithValue(products!),
+        if (storage != null) localStorageProvider.overrideWithValue(storage!),
+      ],
+      child: _buildApp(),
+    );
+  }
+
+  Widget _buildApp() {
     return MaterialApp(
       title: 'Wartry',
       debugShowCheckedModeBanner: false,
@@ -80,7 +101,7 @@ class MyApp extends StatelessWidget {
           }),
         ),
       ),
-      home: HomeScreen(auth: auth, products: products),
+      home: const HomeScreen(),
     );
   }
 }

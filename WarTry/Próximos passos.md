@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, tarefas]
 created: 2026-11-25
-updated: 2026-11-27
+updated: 2026-12-02
 summary: Sugestões ordenadas do que fazer a seguir na Wartry.
 ---
 # Próximos passos
@@ -17,8 +17,8 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 ## 🛒 Depois (o coração da loja)
 - [x] **Carrinho** — feito a 26/11/2026: linhas com tamanho e quantidade (− / +, caixote), total em €, contador no saco, "Ver carrinho" na mensagem, "Entrar para finalizar" se não houver sessão.
 - [ ] **Pagamentos / encomendas** — o "Finalizar compra" por agora só avisa que vem em breve.
-- [ ] **Guardar estado** — favoritos e carrinho não se perderem ao fechar a app (ex.: `shared_preferences`).
-- [ ] **Gestão de estado** — passar a lógica do `HomeScreen` para um `provider`/`riverpod` quando houver carrinho + favoritos partilhados entre ecrãs.
+- [x] **Guardar estado** — feito a 01/12/2026: favoritos e carrinho gravados com `shared_preferences` a cada alteração **e** quando a app vai para segundo plano ou fecha.
+- [x] **Gestão de estado** — feito a 02/12/2026 com **Riverpod**: `lib/state/providers.dart` (favoritos, carrinho, separador, dados da loja); `HomeScreen` e detalhe leem daí.
 
 ## ☁️ Firebase
 - [x] Código do Firebase na app (pacotes, `FirebaseAuthService`, Gradle) — feito a 26/11/2026.

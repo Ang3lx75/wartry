@@ -1,34 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import '../models/product.dart';
-import '../services/cart_service.dart';
+import '../state/providers.dart';
 import '../theme/app_colors.dart';
 
 /// Ecrã com os detalhes de um produto: imagem grande, preço,
 /// escolha do tamanho e botão para adicionar ao carrinho.
-class ProductDetailScreen extends StatefulWidget {
+/// Favoritos e carrinho vêm dos providers (partilhados com o Início).
+class ProductDetailScreen extends ConsumerStatefulWidget {
   final Product product;
-  final bool isFavorite;
-  final VoidCallback onFavoriteTap;
-  final CartService cart;
 
-  /// Chamado no botão "Ver carrinho" da mensagem (muda para o separador Carrinho).
-  final VoidCallback onOpenCart;
-
-  const ProductDetailScreen({
-    super.key,
-    required this.product,
-    required this.isFavorite,
-    required this.onFavoriteTap,
-    required this.cart,
-    required this.onOpenCart,
-  });
+  const ProductDetailScreen({super.key, required this.product});
 
   @override
-  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+  ConsumerState<ProductDetailScreen> createState() =>
+      _ProductDetailScreenState();
 }
 
-class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  late bool _isFavorite = widget.isFavorite;
+class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   String? _selectedSize;
 
   @override
@@ -40,10 +29,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
-  void _toggleFavorite() {
-    setState(() => _isFavorite = !_isFavorite);
-    widget.onFavoriteTap(); // avisa o ecrã Início para guardar a mudança
-  }
+  void _toggleFavorite() =>
+      ref.read(favoritesProvider.notifier).toggle(widget.product.id);
 
   void _addToCart() {
     final messenger = ScaffoldMessenger.of(context);
@@ -62,12 +49,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       return;
     }
 
-    widget.cart.add(widget.product, _selectedSize!);
+    ref.read(cartProvider).add(widget.product, _selectedSize!);
 
-    // Guardamos o Navigator já: a mensagem pode ser tocada depois de
-    // saíres deste ecrã, e aí este ecrã já não existe.
+    // Guardamos o Navigator e o separador já: a mensagem pode ser tocada
+    // depois de saíres deste ecrã, e aí este ecrã já não existe.
     final navigator = Navigator.of(context);
-    final openCart = widget.onOpenCart;
+    final tabs = ref.read(homeTabProvider.notifier);
+    void openCart() => tabs.select(HomeTab.carrinho);
 
     messenger.showSnackBar(
       SnackBar(
@@ -94,14 +82,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
+    final isFavorite = ref.watch(favoritesProvider).contains(product.id);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(product.category),
         actions: [
           IconButton(
-            tooltip: _isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
-            icon: Icon(_isFavorite ? Icons.favorite : Icons.favorite_border),
+            tooltip: isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+            icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
             onPressed: _toggleFavorite,
           ),
         ],

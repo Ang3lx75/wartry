@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, decisoes]
 created: 2026-11-25
-updated: 2026-11-27
+updated: 2026-12-02
 status: growing
 summary: Registo das escolhas feitas no projeto e o motivo.
 ---
@@ -33,6 +33,9 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 | 27/11/2026 | Código no **Git** e no **GitHub**, em repositório **privado** | Cópia de segurança e histórico de alterações; privado porque é um projeto pessoal e inclui a configuração do Firebase |
 | 27/11/2026 | O `google-services.json` **fica no repositório** | Sem ele a app não compila; não é uma palavra-passe — quem protege os dados são as regras do Firestore |
 | 27/11/2026 | Enviar alterações com o **GitHub Desktop** | Mais simples que a linha de comandos; não há `gh` instalado |
+
+| 01/12/2026 | Gravar favoritos e carrinho também **ao sair da app** (`WidgetsBindingObserver`), mas nunca antes de terminarem de carregar | Garante que nada se perde se o Android fechar a app; e evita gravar listas vazias por cima do que estava guardado |
+| 02/12/2026 | **Riverpod** (sem geração de código) para o estado partilhado; pesquisa e categoria ficam locais no `HomeScreen` | Carrinho, favoritos e separador são usados por vários ecrãs sem passar callbacks; o `MyApp(auth, products, storage)` continua igual e troca os serviços com `overrides`, por isso os testes não mudaram |
 
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.
 

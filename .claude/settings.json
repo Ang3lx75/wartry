@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(build/**)",
+      "Read(.dart_tool/**)",
+      "Read(pubspec.lock)",
+      "Read(WarTry/.obsidian/**)",
+      "Read(**/*.g.dart)",
+      "Read(android/.gradle/**)",
+      "Read(ios/Pods/**)"
+    ]
+  }
+}

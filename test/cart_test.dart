@@ -67,6 +67,25 @@ void main() {
       }
       expect(cart.totalItems, CartService.maxQuantity);
     });
+
+    test('guarda e restaura o carrinho (toEntries/restore)', () {
+      final cart = CartService();
+      cart.add(tshirt, 'M');
+      cart.add(tshirt, 'M');
+      cart.add(hoodie, 'L');
+
+      final restored = CartService()..restore(mockProducts, cart.toEntries());
+      expect(restored.items.length, 2);
+      expect(restored.totalItems, 3);
+    });
+
+    test('ignora produtos que já não existem ao restaurar', () {
+      final cart = CartService()
+        ..restore(mockProducts, [
+          {'productId': 'nao-existe', 'size': 'M', 'quantity': 1},
+        ]);
+      expect(cart.isEmpty, isTrue);
+    });
   });
 
   testWidgets('Carrinho vazio mostra mensagem', (tester) async {
