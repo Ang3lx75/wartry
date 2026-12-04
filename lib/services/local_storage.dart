@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Sítio onde a app guarda coisas que não se devem perder ao fechar:
-/// os favoritos e o carrinho.
+/// os favoritos, o carrinho e o email da última conta que entrou.
 ///
 /// É uma "interface": diz O QUE se pode fazer, não COMO. Assim a app usa
 /// [SharedPrefsStorage] (guarda no telemóvel) e os testes usam
@@ -15,12 +15,18 @@ abstract class LocalStorage {
   /// Cada linha do carrinho é um mapa `{productId, size, quantity}`.
   Future<List<Map<String, dynamic>>> loadCart();
   Future<void> saveCart(List<Map<String, dynamic>> entries);
+
+  /// Email da última conta que entrou neste aparelho (para preencher
+  /// o ecrã "Entrar"). `null` se nunca ninguém entrou.
+  Future<String?> loadLastEmail();
+  Future<void> saveLastEmail(String email);
 }
 
 /// Guarda no próprio dispositivo com o pacote `shared_preferences`.
 class SharedPrefsStorage implements LocalStorage {
   static const _favoritesKey = 'favorites';
   static const _cartKey = 'cart';
+  static const _lastEmailKey = 'last_email';
 
   @override
   Future<Set<String>> loadFavorites() async {
@@ -52,12 +58,25 @@ class SharedPrefsStorage implements LocalStorage {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_cartKey, jsonEncode(entries));
   }
+
+  @override
+  Future<String?> loadLastEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_lastEmailKey);
+  }
+
+  @override
+  Future<void> saveLastEmail(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_lastEmailKey, email);
+  }
 }
 
 /// Guarda só na memória (útil nos testes).
 class MemoryStorage implements LocalStorage {
   Set<String> _favorites = {};
   List<Map<String, dynamic>> _cart = [];
+  String? _lastEmail;
 
   @override
   Future<Set<String>> loadFavorites() async => {..._favorites};
@@ -66,10 +85,18 @@ class MemoryStorage implements LocalStorage {
   Future<void> saveFavorites(Set<String> ids) async => _favorites = {...ids};
 
   @override
-  Future<List<Map<String, dynamic>>> loadCart() async =>
-      [for (final e in _cart) {...e}];
+  Future<List<Map<String, dynamic>>> loadCart() async => [
+    for (final e in _cart) {...e},
+  ];
 
   @override
-  Future<void> saveCart(List<Map<String, dynamic>> entries) async =>
-      _cart = [for (final e in entries) {...e}];
+  Future<void> saveCart(List<Map<String, dynamic>> entries) async => _cart = [
+    for (final e in entries) {...e},
+  ];
+
+  @override
+  Future<String?> loadLastEmail() async => _lastEmail;
+
+  @override
+  Future<void> saveLastEmail(String email) async => _lastEmail = email;
 }

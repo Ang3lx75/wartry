@@ -18,8 +18,9 @@ class FirestoreProductService implements ProductService {
   @override
   Future<List<Product>> fetchProducts() async {
     try {
-      final snapshot =
-          await _collection.get().timeout(const Duration(seconds: 8));
+      final snapshot = await _collection.get().timeout(
+        const Duration(seconds: 8),
+      );
 
       if (snapshot.docs.isEmpty) {
         // Base de dados vazia: só em modo de desenvolvimento enchemos
@@ -28,10 +29,11 @@ class FirestoreProductService implements ProductService {
         return mockProducts;
       }
 
-      final products = snapshot.docs
-          .map((doc) => Product.fromMap(doc.id, doc.data()))
-          .toList()
-        ..sort((a, b) => a.id.compareTo(b.id));
+      final products =
+          snapshot.docs
+              .map((doc) => Product.fromMap(doc.id, doc.data()))
+              .toList()
+            ..sort((a, b) => a.id.compareTo(b.id));
       return products;
     } catch (e) {
       // Sem internet, base de dados por criar, regras a bloquear...
@@ -49,8 +51,10 @@ class FirestoreProductService implements ProductService {
         batch.set(_collection.doc(p.id), p.toMap());
       }
       await batch.commit().timeout(const Duration(seconds: 8));
-      debugPrint('Firestore: coleção "products" preenchida com '
-          '${mockProducts.length} produtos.');
+      debugPrint(
+        'Firestore: coleção "products" preenchida com '
+        '${mockProducts.length} produtos.',
+      );
     } catch (e) {
       debugPrint('Não foi possível preencher o Firestore: $e');
     }

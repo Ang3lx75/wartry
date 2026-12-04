@@ -1,0 +1,16 @@
+{
+  "name": "wartry-payments",
+  "description": "Servidor de pagamentos da Wartry (Netlify Functions + Stripe)",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "stripe": "^23.2.0"
+  },
+  "overrides": {
+    "jwks-rsa": "3.2.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

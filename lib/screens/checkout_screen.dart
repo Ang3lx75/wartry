@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 import '../services/order_service.dart';
+import '../services/payment_service.dart';
 import '../state/providers.dart';
 import '../theme/app_colors.dart';
+import '../widgets/animations.dart';
 import '../widgets/app_text_field.dart';
 import 'orders_screen.dart';
 
@@ -36,6 +38,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _phone = TextEditingController();
   bool _loading = false;
   String? _error;
+  String _method = PaymentMethod.naEntrega;
 
   @override
   void dispose() {
@@ -81,7 +84,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     setState(() => _loading = true);
     try {
-      final order = await ref.read(orderServiceProvider).placeOrder(
+      final order = await ref
+          .read(orderServiceProvider)
+          .placeOrder(
             userId: user.id,
             items: cart.items,
             address: ShippingAddress(
@@ -91,13 +96,28 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               city: _city.text.trim(),
               phone: _phone.text.trim(),
             ),
+            paymentMethod: _method,
           );
       // Só depois de a encomenda ficar feita é que o carrinho se esvazia.
       cart.clear();
       ref.invalidate(ordersProvider);
+
+      // Online: abre a página do Stripe. Se falhar, a encomenda fica
+      // "por pagar" e pode pagar-se depois em "As minhas encomendas".
+      String? paymentError;
+      if (order.isOnline) {
+        try {
+          await ref.read(paymentServiceProvider).payOrder(order);
+        } on PaymentException catch (e) {
+          paymentError = e.message;
+        }
+      }
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => OrderPlacedScreen(order: order)),
+        MaterialPageRoute(
+          builder: (_) =>
+              OrderPlacedScreen(order: order, paymentError: paymentError),
+        ),
       );
     } on OrderException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -122,37 +142,49 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               const Text('Morada de entrega', style: _titulo),
               const SizedBox(height: 12),
               _field('Nome', Icons.person_outline, _name, _required),
-              _field('Morada (rua, número, andar)', Icons.home_outlined,
-                  _street, _required),
-              _field('Código postal', Icons.markunread_mailbox_outlined,
-                  _postalCode, _validatePostalCode,
-                  keyboardType: TextInputType.datetime),
-              _field('Localidade', Icons.location_city_outlined, _city,
-                  _required),
-              _field('Telemóvel', Icons.phone_outlined, _phone, _validatePhone,
-                  keyboardType: TextInputType.phone, last: true),
+              _field(
+                'Morada (rua, número, andar)',
+                Icons.home_outlined,
+                _street,
+                _required,
+              ),
+              _field(
+                'Código postal',
+                Icons.markunread_mailbox_outlined,
+                _postalCode,
+                _validatePostalCode,
+                keyboardType: TextInputType.datetime,
+              ),
+              _field(
+                'Localidade',
+                Icons.location_city_outlined,
+                _city,
+                _required,
+              ),
+              _field(
+                'Telemóvel',
+                Icons.phone_outlined,
+                _phone,
+                _validatePhone,
+                keyboardType: TextInputType.phone,
+                last: true,
+              ),
               const SizedBox(height: 12),
               const Text('Pagamento', style: _titulo),
               const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.oliva,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.payments_outlined, color: AppColors.bege),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Pagamento na entrega (dinheiro ou MB Way ao estafeta).',
-                        style: _textoClaro,
-                      ),
-                    ),
-                  ],
-                ),
+              _paymentOption(
+                PaymentMethod.naEntrega,
+                Icons.payments_outlined,
+                'Pagamento na entrega (dinheiro ou MB Way ao estafeta).',
               ),
+              if (ref.watch(paymentServiceProvider).available) ...[
+                const SizedBox(height: 8),
+                _paymentOption(
+                  PaymentMethod.online,
+                  Icons.credit_card,
+                  'Pagar já com cartão ou MB WAY (página segura do Stripe).',
+                ),
+              ],
               const SizedBox(height: 24),
               const Text('Resumo', style: _titulo),
               const SizedBox(height: 8),
@@ -200,30 +232,67 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
               ],
               const SizedBox(height: 20),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.bege,
-                  foregroundColor: AppColors.ameixa,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              PressScale(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.bege,
+                    foregroundColor: AppColors.ameixa,
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                onPressed: (_loading || cart.isEmpty) ? null : _confirm,
-                child: _loading
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: AppColors.ameixa,
+                  onPressed: (_loading || cart.isEmpty) ? null : _confirm,
+                  child: _loading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: AppColors.ameixa,
+                          ),
+                        )
+                      : Text(
+                          _method == PaymentMethod.online
+                              ? 'Encomendar e pagar'
+                              : 'Confirmar encomenda',
                         ),
-                      )
-                    : const Text('Confirmar encomenda'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Cartão para escolher a forma de pagamento [method].
+  Widget _paymentOption(String method, IconData icon, String text) {
+    final selected = _method == method;
+    return Material(
+      color: selected ? AppColors.oliva : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.oliva, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('pagamento-$method'),
+        onTap: _loading ? null : () => setState(() => _method = method),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.bege),
+              const SizedBox(width: 12),
+              Expanded(child: Text(text, style: _textoClaro)),
+              Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: AppColors.bege,
               ),
             ],
           ),
@@ -257,7 +326,23 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 /// Ecrã de "Encomenda feita!" depois de confirmar.
 class OrderPlacedScreen extends StatelessWidget {
   final Order order;
-  const OrderPlacedScreen({super.key, required this.order});
+
+  /// Se o pagamento online não chegou a abrir, a razão.
+  final String? paymentError;
+
+  const OrderPlacedScreen({super.key, required this.order, this.paymentError});
+
+  String get _message {
+    if (!order.isOnline) {
+      return 'Vais pagar na entrega. Podes acompanhá-la no teu perfil.';
+    }
+    if (paymentError != null) {
+      return '$paymentError\nA encomenda ficou por pagar: podes pagá-la em '
+          '"As minhas encomendas".';
+    }
+    return 'Acaba o pagamento na página do Stripe. Quando estiver pago, '
+        'aparece "Paga" em "As minhas encomendas".';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -269,8 +354,11 @@ class OrderPlacedScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.check_circle_outline,
-                  size: 72, color: AppColors.bege),
+              const Icon(
+                Icons.check_circle_outline,
+                size: 72,
+                color: AppColors.bege,
+              ),
               const SizedBox(height: 16),
               const Text(
                 'Encomenda feita!',
@@ -283,24 +371,26 @@ class OrderPlacedScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Encomenda ${order.shortId} · ${order.formattedTotal}\n'
-                'Vais pagar na entrega. Podes acompanhá-la no teu perfil.',
+                '$_message',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.bege),
               ),
               const SizedBox(height: 28),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.bege,
-                  foregroundColor: AppColors.ameixa,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              PressScale(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.bege,
+                    foregroundColor: AppColors.ameixa,
+                    minimumSize: const Size.fromHeight(52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
+                  onPressed: () => Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (_) => const OrdersScreen()),
+                  ),
+                  child: const Text('Ver as minhas encomendas'),
                 ),
-                onPressed: () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const OrdersScreen()),
-                ),
-                child: const Text('Ver as minhas encomendas'),
               ),
               const SizedBox(height: 12),
               OutlinedButton(

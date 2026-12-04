@@ -33,6 +33,20 @@ void main() {
     expect(find.text('T-shirt Oversize Preta'), findsNothing);
   });
 
+  testWidgets('Ordenar por preço põe o mais barato primeiro', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byKey(const Key('sortButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Preço: mais baixo'));
+    await tester.pumpAndSettle();
+
+    // O boné (12,90 €) é o mais barato e passa a ser o primeiro da grelha.
+    final bone = tester.getTopLeft(find.text('Boné Preto Ajustável'));
+    final tshirt = tester.getTopLeft(find.text('T-shirt Oversize Preta'));
+    expect(bone.dy, lessThan(tshirt.dy));
+  });
+
   testWidgets('Pesquisa sem resultados mostra mensagem', (tester) async {
     await pumpApp(tester);
 
@@ -87,8 +101,9 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsOneWidget);
   });
 
-  testWidgets('Favoritos vazio mostra mensagem e volta ao Início',
-      (tester) async {
+  testWidgets('Favoritos vazio mostra mensagem e volta ao Início', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
     await tester.tap(find.text('Favoritos'));
@@ -114,10 +129,12 @@ void main() {
     expect(find.text('T-shirt Básica Branca'), findsNothing);
 
     // Tirar o coração remove-o da lista
-    await tester.tap(find.descendant(
-      of: find.byType(GridView),
-      matching: find.byIcon(Icons.favorite),
-    ));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GridView),
+        matching: find.byIcon(Icons.favorite),
+      ),
+    );
     await tester.pump();
     expect(find.text('Ainda não tens favoritos.'), findsOneWidget);
   });

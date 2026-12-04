@@ -129,8 +129,9 @@ void main() {
     expect(badgeWith('1'), findsNothing);
   });
 
-  testWidgets('"Ver carrinho" funciona depois de sair do detalhe',
-      (tester) async {
+  testWidgets('"Ver carrinho" funciona depois de sair do detalhe', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await openTshirtWithSize(tester, 'S');
     await tester.tap(find.text('Adicionar ao carrinho'));

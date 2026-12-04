@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 
 /// Campo de texto com o estilo da Wartry: fundo bege, texto ameixa.
@@ -13,6 +14,10 @@ class AppTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final void Function(String)? onSubmitted;
 
+  /// Dicas para o preenchimento automático do telemóvel / navegador
+  /// (ex.: `AutofillHints.email`, `AutofillHints.password`).
+  final Iterable<String>? autofillHints;
+
   const AppTextField({
     super.key,
     required this.label,
@@ -23,6 +28,7 @@ class AppTextField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
+    this.autofillHints,
   });
 
   @override
@@ -46,6 +52,7 @@ class _AppTextFieldState extends State<AppTextField> {
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
       onFieldSubmitted: widget.onSubmitted,
+      autofillHints: widget.autofillHints,
       autocorrect: !widget.isPassword,
       enableSuggestions: !widget.isPassword,
       style: const TextStyle(color: AppColors.ameixa),
@@ -56,9 +63,13 @@ class _AppTextFieldState extends State<AppTextField> {
         prefixIcon: Icon(widget.icon, color: AppColors.ameixa),
         suffixIcon: widget.isPassword
             ? IconButton(
-                tooltip: _hidden ? 'Mostrar palavra-passe' : 'Esconder palavra-passe',
+                tooltip: _hidden
+                    ? 'Mostrar palavra-passe'
+                    : 'Esconder palavra-passe',
                 icon: Icon(
-                  _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  _hidden
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                   color: AppColors.ameixa,
                 ),
                 onPressed: () => setState(() => _hidden = !_hidden),

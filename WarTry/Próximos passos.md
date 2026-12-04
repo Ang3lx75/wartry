@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, tarefas]
 created: 2026-11-25
-updated: 2026-12-02
+updated: 2026-12-04
 summary: Sugestões ordenadas do que fazer a seguir na Wartry.
 ---
 # Próximos passos
@@ -17,10 +17,24 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 ## 🛒 Depois (o coração da loja)
 - [x] **Carrinho** — feito a 26/11/2026: linhas com tamanho e quantidade (− / +, caixote), total em €, contador no saco, "Ver carrinho" na mensagem, "Entrar para finalizar" se não houver sessão.
 - [x] **Encomendas** — feito a 02/12/2026: checkout com morada e pagamento na entrega, grava em `orders`, "As minhas encomendas" no Perfil.
-- [ ] **Publicar `firestore.rules`** outra vez na consola (a regra de `orders` agora exige `status == pendente`).
-- [ ] Testar uma encomenda no telemóvel e ver o documento em `orders` na consola.
-- [ ] Pagamentos online (MB Way / cartão, ex.: Stripe) — por agora só pagamento na entrega.
-- [ ] Mudar o estado das encomendas (enviada/entregue) — por agora só na consola.
+- [x] **Publicar `firestore.rules`** outra vez na consola — feito a 02/12/2026 (regra de `orders` exige `status == pendente`).
+- [x] Testar uma encomenda no telemóvel e ver o documento em `orders` na consola. — testado a 04/12/2026 ✅
+- [x] **Pagamentos online** (cartão / MB WAY com Stripe, modo de teste) — código feito a 04/12/2026: servidor grátis no Netlify em `payments/`, escolha no checkout, "Pagar agora" nas encomendas. Ver [[Pagamentos - Stripe]].
+- [x] Contas **Stripe** e **Netlify**, chave da conta de serviço do Firebase — feito a 04/12/2026.
+- [x] Variáveis no Netlify, servidor publicado (público) e webhook no Stripe — feito a 04/12/2026.
+- [ ] (Opcional) Ativar **MB WAY** no Stripe → Definições → Métodos de pagamento.
+- [x] `firestore.rules` publicadas (agora pelo terminal: `firebase.cmd deploy --only firestore:rules`) e site republicado — 04/12/2026.
+- [x] Testar no site: encomenda com cartão `4242 4242 4242 4242` → "Paga" — testado a 04/12/2026 ✅
+- [x] **Mudar o estado das encomendas** — código feito a 04/12/2026: Perfil → "Gerir encomendas" (só administrador).
+- [x] **Publicar `firestore.rules`** outra vez na consola (regras de `admins` e de `update` em `orders`) — feito a 04/12/2026.
+- [x] Criar o documento `admins/{o teu UID}` no Firestore — feito a 04/12/2026.
+- [x] Site republicado com "Gerir encomendas" — 04/12/2026.
+- [x] Botão "Gerir encomendas" aparece no site (iPhone) com a conta de administrador — confirmado a 04/12/2026 (era a versão antiga em cache).
+- [x] Marcar uma encomenda como enviada e ver o estado mudar na conta do cliente — testado a 04/12/2026 ✅
+- [x] **Cliente cancela a própria encomenda** enquanto está pendente — código feito a 04/12/2026 ("As minhas encomendas" → abrir → "Cancelar encomenda").
+- [x] **Publicar `firestore.rules`** outra vez na consola (o dono pode passar a sua de pendente → cancelada) — feito a 04/12/2026.
+- [x] Site republicado com "Cancelar encomenda" — 04/12/2026.
+- [ ] Testar no site: cancelar uma encomenda pendente como cliente e ver "Cancelada" em "Gerir encomendas".
 - [x] **Guardar estado** — feito a 01/12/2026: favoritos e carrinho gravados com `shared_preferences` a cada alteração **e** quando a app vai para segundo plano ou fecha.
 - [x] **Gestão de estado** — feito a 02/12/2026 com **Riverpod**: `lib/state/providers.dart` (favoritos, carrinho, separador, dados da loja); `HomeScreen` e detalhe leem daí.
 
@@ -34,19 +48,33 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 - [x] Regras para encomendas/favoritos (só o dono lê/escreve) — escritas a 02/12/2026 em `firestore.rules` (ver [[Firestore - Produtos]]).
 - [x] Favoritos e carrinho **na nuvem** com sessão iniciada — código feito a 02/12/2026 (`FirestoreStorage`; ao entrar, o que havia sem sessão passa para a conta).
 - [x] **Publicar `firestore.rules`** na consola — feito a 02/12/2026 (regras de `users/` e `orders` em vigor).
-- [ ] Testar no telemóvel: entrar, pôr favorito/carrinho, sair e voltar a entrar (e noutro telemóvel com a mesma conta).
+- [x] Testar no telemóvel: entrar, pôr favorito/carrinho, sair e voltar a entrar (e noutro telemóvel com a mesma conta). — testado a 04/12/2026 ✅
 - [ ] Imagens no **Firebase Storage** (preenche `imageUrl`).
 - [x] **Ecrãs de login** (Entrar / Criar conta / Perfil) — feito a 25/11/2026 com contas **locais** (só em memória).
 - [x] **Ligar o login ao Firebase Auth** — código feito a 26/11/2026; liga-se sozinho quando o `google-services.json` estiver em `android/app/`.
 - [x] Conta criada no emulador aparece na consola em **Authentication → Usuários** — confirmado a 26/11/2026.
 - [x] "Esqueci-me da palavra-passe" — feito a 02/12/2026 (código + testes).
-- [ ] Testar o email de recuperação no telemóvel com uma conta real (ver se chega e se não cai no spam).
+- [x] **Lembrar o email** ao voltar a entrar + preenchimento automático — feito a 04/12/2026.
+- [ ] Testar no telemóvel e no site: sair, voltar a "Entrar" e ver o email já escrito (site republicado a 04/12/2026).
+- [x] Testar o email de recuperação no telemóvel com uma conta real (ver se chega e se não cai no spam). — testado a 04/12/2026 ✅
 
 ## 🎨 Polimento
-- [ ] Logótipo e ícone da app com as cores da [[Paleta de cores]].
-- [ ] Ecrã de arranque (splash) ameixa.
-- [ ] Ordenar por preço / novidades.
-- [ ] Mudar a `description` do `pubspec.yaml` e o `README.md` (ainda dizem "A new Flutter project").
+- [x] **Logótipo e ícone** com as cores da [[Paleta de cores]] — feito a 02/12/2026 (W bege + traço oliva sobre ameixa). Para mudar: trocar `assets/icon/*.png` e `dart run flutter_launcher_icons`.
+- [x] Ver o ícone e o splash no Xiaomi (desinstalar e reinstalar se o ícone antigo ficar em cache). — testado a 04/12/2026 ✅
+- [x] **Ecrã de arranque (splash) ameixa** — feito a 02/12/2026 com `flutter_native_splash` (refazer: `dart run flutter_native_splash:create`).
+- [x] **Ordenar por preço / novidades** — feito a 02/12/2026: botão ao lado da pesquisa.
+- [x] **Animações** em botões, cartões, coração, saco, separadores e mudança de ecrã — feito a 04/12/2026.
+- [x] Site republicado com as animações — 04/12/2026.
+- [x] Ver as animações no Xiaomi. — testado a 04/12/2026 ✅
+- [ ] Pôr o campo `createdAt` (tipo data) nos 8 produtos do Firestore na consola, para "Novidades" usar datas reais (sem ele usa o id).
+- [ ] Mudar o `README.md` (a `description` do pubspec já foi corrigida a 02/12/2026; ainda diz "A new Flutter project").
+
+## 🌐 Versão web
+- [x] **Publicar a versão web** — feito a 02/12/2026: https://wartry-115ea.web.app
+- [x] Republicar o site com o ícone e o splash novos — feito a 04/12/2026.
+- [ ] Testar no site: criar conta, favoritos, carrinho e uma encomenda (no PC e no iPhone).
+- [ ] Para atualizar o site depois de mudanças: `flutter build web` e depois `firebase.cmd deploy --only hosting` (no PowerShell usa `firebase.cmd`, não `firebase`).
+- [ ] (Opcional) Endereço mais curto: criar um segundo site no Hosting, ex.: `wartry.web.app`, se o nome estiver livre.
 
 ## 🧰 Organização
 - [x] Pôr o projeto no **Git** — feito a 27/11/2026 (primeiro commit `a613c01`). Dá para voltar atrás se algo partir.

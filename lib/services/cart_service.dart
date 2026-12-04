@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/product.dart';
 
 /// Uma linha do carrinho: um produto num tamanho, com quantidade.
@@ -75,13 +76,13 @@ class CartService extends ChangeNotifier {
 
   /// Converte o carrinho numa lista simples que se pode guardar.
   List<Map<String, dynamic>> toEntries() => [
-        for (final item in _items)
-          {
-            'productId': item.product.id,
-            'size': item.size,
-            'quantity': item.quantity,
-          },
-      ];
+    for (final item in _items)
+      {
+        'productId': item.product.id,
+        'size': item.size,
+        'quantity': item.quantity,
+      },
+  ];
 
   /// Volta a encher o carrinho a partir do que foi guardado.
   /// Produtos que já não existem na loja são ignorados.
@@ -94,11 +95,13 @@ class CartService extends ChangeNotifier {
       if (id is! String || size is! String || quantity is! int) continue;
       final matches = products.where((p) => p.id == id);
       if (matches.isEmpty || quantity < 1) continue;
-      _items.add(CartItem(
-        product: matches.first,
-        size: size,
-        quantity: quantity > maxQuantity ? maxQuantity : quantity,
-      ));
+      _items.add(
+        CartItem(
+          product: matches.first,
+          size: size,
+          quantity: quantity > maxQuantity ? maxQuantity : quantity,
+        ),
+      );
     }
     notifyListeners();
   }

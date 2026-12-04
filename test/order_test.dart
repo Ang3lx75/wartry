@@ -52,8 +52,16 @@ void main() {
     test('cada conta só vê as suas encomendas', () async {
       final cart = CartService()..add(mockProducts[0], 'M');
       final service = LocalOrderService();
-      await service.placeOrder(userId: 'u1', items: cart.items, address: _address);
-      await service.placeOrder(userId: 'u2', items: cart.items, address: _address);
+      await service.placeOrder(
+        userId: 'u1',
+        items: cart.items,
+        address: _address,
+      );
+      await service.placeOrder(
+        userId: 'u2',
+        items: cart.items,
+        address: _address,
+      );
 
       expect((await service.fetchOrders('u1')).length, 1);
       expect((await service.fetchOrders('u3')), isEmpty);
@@ -61,9 +69,16 @@ void main() {
 
     test('toMap / fromMap mantém os dados', () async {
       final cart = CartService()..add(mockProducts[0], 'S');
-      final order = await LocalOrderService()
-          .placeOrder(userId: 'u1', items: cart.items, address: _address);
-      final copy = Order.fromMap('x', order.toMap(), createdAt: order.createdAt);
+      final order = await LocalOrderService().placeOrder(
+        userId: 'u1',
+        items: cart.items,
+        address: _address,
+      );
+      final copy = Order.fromMap(
+        'x',
+        order.toMap(),
+        createdAt: order.createdAt,
+      );
 
       expect(copy.userId, 'u1');
       expect(copy.lines.single.name, mockProducts[0].name);
@@ -72,14 +87,19 @@ void main() {
     });
   });
 
-  testWidgets('Finalizar compra cria a encomenda e esvazia o carrinho',
-      (tester) async {
+  testWidgets('Finalizar compra cria a encomenda e esvazia o carrinho', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
     final auth = LocalAuthService();
-    await auth.signUp(name: 'Ana', email: 'ana@exemplo.pt', password: 'segredo123');
+    await auth.signUp(
+      name: 'Ana',
+      email: 'ana@exemplo.pt',
+      password: 'segredo123',
+    );
     final orders = LocalOrderService();
     await tester.pumpWidget(MyApp(auth: auth, orders: orders));
     await tester.pump();
@@ -111,8 +131,11 @@ void main() {
         .first;
 
     // Sem preencher: não deixa avançar
-    await tester.scrollUntilVisible(find.text('Confirmar encomenda'), 200,
-        scrollable: checkoutList);
+    await tester.scrollUntilVisible(
+      find.text('Confirmar encomenda'),
+      200,
+      scrollable: checkoutList,
+    );
     await tester.tap(find.text('Confirmar encomenda'));
     await tester.pumpAndSettle();
     expect(find.text('Campo obrigatório.'), findsWidgets);
@@ -126,8 +149,11 @@ void main() {
     await tester.enterText(fields.at(2), '1000-001');
     await tester.enterText(fields.at(3), 'Lisboa');
     await tester.enterText(fields.at(4), '912 345 678');
-    await tester.scrollUntilVisible(find.text('Confirmar encomenda'), 200,
-        scrollable: checkoutList);
+    await tester.scrollUntilVisible(
+      find.text('Confirmar encomenda'),
+      200,
+      scrollable: checkoutList,
+    );
     await tester.tap(find.text('Confirmar encomenda'));
     await tester.pumpAndSettle();
 

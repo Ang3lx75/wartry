@@ -4,6 +4,11 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    // Administrador: tem um documento admins/{uid} (criado à mão na consola).
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
 
     // Produtos: leitura livre; só se mudam na consola.
     match /products/{id} {
@@ -17,14 +22,46 @@ service cloud.firestore {
       allow read, write: if isOwner(uid);
     }
 
+    // Lista de administradores: cada um só consegue ver o seu próprio
+    // documento (a app usa-o para saber se mostra "Gerir encomendas").
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
     // Encomendas: orders/{orderId} com campo `userId`.
-    // O dono cria (com o próprio uid) e lê as suas; a app não altera nem apaga.
+    // O dono cria (com o próprio uid) e lê as suas.
+    // O administrador lê todas e só muda o `status` (e `updatedAt`),
+    // pelos passos pendente → enviada/cancelada e enviada → entregue/cancelada.
+    // O dono pode cancelar a sua enquanto está pendente e não paga.
+    // `paid`, `paidAt` e os campos `stripe…` só os escreve o servidor
+    // (servidor de pagamentos no Netlify, com Firebase Admin, que não passa
+    // por estas regras).
+    // Ninguém apaga.
     match /orders/{orderId} {
-      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
-        && request.resource.data.status == 'pendente';
-      allow update, delete: if false;
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.paymentMethod in ['na_entrega', 'online']
+        && request.resource.data.get('paid', false) == false
+        && !request.resource.data.keys()
+             .hasAny(['paidAt', 'amountPaid', 'stripeSessionId', 'stripePaymentIntent']);
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt'])
+        && ((isAdmin()
+              && ((resource.data.status == 'pendente'
+                    && request.resource.data.status in ['enviada', 'cancelada'])
+                || (resource.data.status == 'enviada'
+                    && request.resource.data.status in ['entregue', 'cancelada'])))
+          // O dono cancela a sua enquanto está pendente e não paga.
+          || (signedIn()
+              && resource.data.userId == request.auth.uid
+              && resource.data.status == 'pendente'
+              && resource.data.get('paid', false) == false
+              && request.resource.data.status == 'cancelada'));
+      allow delete: if false;
     }
 
     // Tudo o resto fica fechado (por omissão).

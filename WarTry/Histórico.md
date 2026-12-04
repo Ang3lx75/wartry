@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, historico]
 created: 2026-11-25
-updated: 2026-12-02
+updated: 2026-12-04
 summary: Linha do tempo do que já foi feito na Wartry (recentes; antigas no arquivo).
 ---
 # Histórico
@@ -52,7 +52,29 @@ Entradas antigas (23/11 a 25/11): [[Histórico - Arquivo]].
 
 - 🔒 Publicadas na consola as regras novas do `firestore.rules` (`users/{uid}` só o dono; `orders` criar/ler pelo dono).
 
-- 📦 **Encomendas**: "Finalizar compra" abre o `CheckoutScreen` (morada, código postal 1234-567, telemóvel, pagamento na entrega, resumo) → grava em `orders` (`FirestoreOrderService`; `LocalOrderService` nos testes) → ecrã "Encomenda feita!" e carrinho vazio. Perfil → "As minhas encomendas" (`OrdersScreen`). Regra `orders` passa a exigir `status == pendente` ao criar (falta publicar). +5 testes; 46 passam.
+- 📦 **Encomendas**: "Finalizar compra" abre o `CheckoutScreen` (morada, código postal 1234-567, telemóvel, pagamento na entrega, resumo) → grava em `orders` (`FirestoreOrderService`; `LocalOrderService` nos testes) → ecrã "Encomenda feita!" e carrinho vazio. Perfil → "As minhas encomendas" (`OrdersScreen`). Regra `orders` passa a exigir `status == pendente` ao criar (publicada). +5 testes; 46 passam.
+
+- ↕️ **Ordenação** no Início: botão ao lado da pesquisa (Recomendados / Preço mais baixo / mais alto / Novidades), fica oliva quando ativo. `Product` ganhou `createdAt` (opcional) e `sortProducts()`; os produtos falsos têm datas de novembro. +5 testes; 51 passam.
+
+- 🌐 **Versão web publicada** em https://wartry-115ea.web.app (Firebase Hosting). App web registada com `flutterfire configure` → `lib/firebase_options.dart`; `main.dart` usa essas chaves só na web. `firebase.json` + `.firebaserc` para o Hosting. Grelha passa a ter mais colunas em ecrãs largos. Título "Wartry" e cor ameixa em `web/`.
+- 🎨 **Ícone e ecrã de arranque**: logótipo "W" bege com traço oliva sobre ameixa (`assets/icon/`, `assets/splash/`, desenhado por script). Gerados com `flutter_launcher_icons` e `flutter_native_splash` para Android (adaptativo + Android 12), iOS, web e Windows. `description` do pubspec corrigida. 51 testes passam.
+### 04/12/2026
+- 🌐 Site republicado (`flutter build web` + `firebase.cmd deploy --only hosting`) com o ícone e o ecrã de arranque novos.
+- ✨ **Animações**: novo `lib/widgets/animations.dart` (`PressScale` encolhe ao carregar, `PopOnChange` faz saltar, `FadeSlideIn` entrada a subir). Cartões entram um a um e a imagem voa até ao detalhe (Hero); o coração e o contador do saco saltam; os separadores e os ecrãs entram a deslizar; os botões principais e os chips encolhem ao toque. Respeita "remover animações" do sistema. 51 testes passam.
+- 🌐 Site republicado com as animações.
+- ✅ **Testado no Xiaomi**: encomenda em `orders`, favoritos e carrinho na nuvem, email de recuperação, ícone, splash e animações. Tudo funcionou.
+- 🚚 **Estado das encomendas**: ecrã "Gerir encomendas" (só para administradores, `admins/{uid}` no Firestore) com filtros por estado e botões Marcar como enviada / entregue / Cancelar (com confirmação). `OrderStatus.nextSteps`, `OrderService.isAdmin/fetchAllOrders/updateStatus`; ícone do estado em "As minhas encomendas"; `firestore.rules` atualizadas. +6 testes; 57 passam.
+- 🌐 Site republicado com "Gerir encomendas".
+- 📧 **Lembrar o email**: ao entrar, o email fica guardado no aparelho (`LocalStorage.saveLastEmail`, chave `last_email`); "Entrar" abre com ele escrito. Campos de login/registo com `autofillHints` dentro de um `AutofillGroup` (o telemóvel/navegador sugere e guarda email e palavra-passe). +1 teste; 58 passam.
+- 🌐 Site republicado com o email lembrado e o preenchimento automático.
+- ✅ Regras publicadas, documento `admins/{uid}` criado e botão "Gerir encomendas" confirmado no iPhone (o Safari mostrava a versão antiga em cache; resolveu-se a recarregar).
+- ✅ Gestão de encomendas testada no site: encomenda marcada como enviada e o cliente vê o estado novo.
+- ❌ **Cliente cancela a própria encomenda** enquanto está pendente: botão "Cancelar encomenda" (com confirmação) no cartão aberto em "As minhas encomendas". `OrderService.cancelOrder`, `OrderStatus.customerCanCancel`, `firestore.rules` (o dono só pode pendente → cancelada). Novo `test/cancel_order_test.dart`; 62 testes passam.
+- 🌐 Regras publicadas na consola e site republicado com "Cancelar encomenda".
+
+### 04/12/2026 (pagamentos)
+- 💳 **Pagamentos online com Stripe** (modo de teste): Cloud Functions `createCheckoutSession` e `stripeWebhook` em `functions/`; `PaymentService` (`StripePaymentService` / `LocalPaymentService`); checkout com escolha "na entrega" ou "cartão ou MB WAY"; campo `paid` nas encomendas; botão "Pagar agora". Regras: `paid` só pelo servidor. Novo `test/payment_test.dart`; 68 testes passam. 
+- 🔁 O Blaze pedia **pré-pagamento de 30 €** → servidor passou das Cloud Functions para o **Netlify** (grátis): `payments/` com `/api/checkout` e `/api/stripe-webhook`; a app chama-o por HTTP com o token do Firebase (`http` em vez de `cloud_functions`). 70 testes passam. Servidor publicado em `wartry-pagamentos.netlify.app` (foi preciso pôr o site **público** e fixar `jwks-rsa` 3.2.2), webhook do Stripe criado, regras publicadas pelo terminal e site republicado. ✅ Pagamento de teste com o cartão 4242 no site: a encomenda ficou "Paga". Ver [[Pagamentos - Stripe]].
 
 > Reconstruído a partir dos ficheiros do projeto — se faltar algo, acrescenta.
 

@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../models/product.dart';
 import '../state/providers.dart';
 import '../theme/app_colors.dart';
+import '../widgets/animations.dart';
+import '../widgets/product_card.dart' show productHeroTag;
 
 /// Ecrã com os detalhes de um produto: imagem grande, preço,
 /// escolha do tamanho e botão para adicionar ao carrinho.
@@ -19,6 +22,9 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   String? _selectedSize;
+
+  /// Quantas vezes se adicionou ao carrinho (faz o ícone do botão saltar).
+  int _addedCount = 0;
 
   @override
   void initState() {
@@ -50,6 +56,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     }
 
     ref.read(cartProvider).add(widget.product, _selectedSize!);
+    setState(() => _addedCount++);
 
     // Guardamos o Navigator e o separador já: a mensagem pode ser tocada
     // depois de saíres deste ecrã, e aí este ecrã já não existe.
@@ -89,8 +96,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         title: Text(product.category),
         actions: [
           IconButton(
-            tooltip: isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
-            icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+            tooltip: isFavorite
+                ? 'Remover dos favoritos'
+                : 'Adicionar aos favoritos',
+            icon: PopOnChange(
+              value: isFavorite,
+              child: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+            ),
             onPressed: _toggleFavorite,
           ),
         ],
@@ -101,29 +113,40 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           // Imagem grande
           AspectRatio(
             aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: _buildImage(product.imageUrl),
+            child: Hero(
+              tag: productHeroTag(product),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: _buildImage(product.imageUrl),
+              ),
             ),
           ),
           const SizedBox(height: 20),
 
-          // Nome e preço
-          Text(
-            product.name,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.bege,
+          // Nome e preço (entram a subir, um depois do outro)
+          FadeSlideIn(
+            index: 1,
+            offset: 0.3,
+            child: Text(
+              product.name,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: AppColors.bege,
+              ),
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            product.formattedPrice,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: AppColors.bege,
+          FadeSlideIn(
+            index: 2,
+            offset: 0.3,
+            child: Text(
+              product.formattedPrice,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.bege,
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -143,21 +166,23 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             runSpacing: 8,
             children: product.sizes.map((size) {
               final selected = _selectedSize == size;
-              return ChoiceChip(
-                label: Text(size),
-                selected: selected,
-                backgroundColor: AppColors.bege,
-                selectedColor: AppColors.oliva,
-                showCheckmark: false,
-                side: BorderSide.none,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+              return PressScale(
+                child: ChoiceChip(
+                  label: Text(size),
+                  selected: selected,
+                  backgroundColor: AppColors.bege,
+                  selectedColor: AppColors.oliva,
+                  showCheckmark: false,
+                  side: BorderSide.none,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: selected ? AppColors.bege : AppColors.ameixa,
+                  ),
+                  onSelected: (_) => setState(() => _selectedSize = size),
                 ),
-                labelStyle: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: selected ? AppColors.bege : AppColors.ameixa,
-                ),
-                onSelected: (_) => setState(() => _selectedSize = size),
               );
             }).toList(),
           ),
@@ -168,23 +193,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: SizedBox(
-            height: 52,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.bege,
-                foregroundColor: AppColors.ameixa,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          child: PressScale(
+            child: SizedBox(
+              height: 52,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.bege,
+                  foregroundColor: AppColors.ameixa,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                textStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                icon: PopOnChange(
+                  value: _addedCount,
+                  maxScale: 1.5,
+                  child: const Icon(Icons.shopping_bag_outlined),
                 ),
+                label: const Text('Adicionar ao carrinho'),
+                onPressed: _addToCart,
               ),
-              icon: const Icon(Icons.shopping_bag_outlined),
-              label: const Text('Adicionar ao carrinho'),
-              onPressed: _addToCart,
             ),
           ),
         ),

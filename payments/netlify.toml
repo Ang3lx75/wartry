@@ -1,0 +1,11 @@
+# Servidor de pagamentos da Wartry (só funções; a loja está no Firebase).
+# Publicar a partir desta pasta:  npx netlify-cli deploy --prod
+
+[build]
+  publish = "public"
+  command = ""
+
+[functions]
+  directory = "functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["firebase-admin", "stripe"]

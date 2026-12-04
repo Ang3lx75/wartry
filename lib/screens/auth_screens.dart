@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/animations.dart';
 import '../widgets/app_text_field.dart';
 
 /// Ecrã "Criar conta": nome, email, palavra-passe e confirmação.
@@ -74,6 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           validator: AuthValidators.email,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.email],
         ),
         AppTextField(
           label: 'Palavra-passe',
@@ -82,6 +84,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           validator: AuthValidators.password,
           isPassword: true,
           textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.newPassword],
         ),
         AppTextField(
           label: 'Confirmar palavra-passe',
@@ -101,7 +104,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       switchText: 'Já tens conta?',
       switchAction: 'Entrar',
       onSwitch: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => LoginScreen(auth: widget.auth)),
+        MaterialPageRoute(
+          builder: (_) =>
+              LoginScreen(auth: widget.auth, initialEmail: _email.text.trim()),
+        ),
       ),
     );
   }
@@ -110,7 +116,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
 /// Ecrã "Entrar": email e palavra-passe.
 class LoginScreen extends StatefulWidget {
   final AuthService auth;
-  const LoginScreen({super.key, required this.auth});
+
+  /// Email já escrito ao abrir (o da última conta que entrou neste aparelho).
+  final String initialEmail;
+
+  const LoginScreen({super.key, required this.auth, this.initialEmail = ''});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -118,7 +128,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.initialEmail);
   final _password = TextEditingController();
   bool _loading = false;
   String? _error;
@@ -163,11 +173,13 @@ class _LoginScreenState extends State<LoginScreen> {
           validator: AuthValidators.email,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.email],
         ),
         AppTextField(
           label: 'Palavra-passe',
           icon: Icons.lock_outline,
           controller: _password,
+          autofillHints: const [AutofillHints.password],
           validator: (v) =>
               (v == null || v.isEmpty) ? 'Escreve a tua palavra-passe.' : null,
           isPassword: true,
@@ -267,6 +279,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _submit(),
+          autofillHints: const [AutofillHints.email],
         ),
       ],
       buttonLabel: 'Enviar link',
@@ -323,107 +336,113 @@ class _AuthLayout extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(),
       body: SafeArea(
-        child: Form(
-          key: formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.bege,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(subtitle, style: const TextStyle(color: AppColors.bege)),
-              const SizedBox(height: 28),
-              for (final field in fields) ...[
-                field,
-                const SizedBox(height: 14),
-              ],
-
-              // Erro vindo do serviço (ex.: email já usado)
-              if (error != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.oliva,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.error_outline, color: AppColors.bege),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          error!,
-                          style: const TextStyle(color: AppColors.bege),
-                        ),
-                      ),
-                    ],
+        // AutofillGroup: o telemóvel/navegador sugere o email e a
+        // palavra-passe guardados e oferece-se para os guardar ao entrar.
+        child: AutofillGroup(
+          child: Form(
+            key: formKey,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.bege,
                   ),
                 ),
-                const SizedBox(height: 14),
-              ],
+                const SizedBox(height: 6),
+                Text(subtitle, style: const TextStyle(color: AppColors.bege)),
+                const SizedBox(height: 28),
+                for (final field in fields) ...[
+                  field,
+                  const SizedBox(height: 14),
+                ],
 
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 52,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.bege,
-                    foregroundColor: AppColors.ameixa,
-                    disabledBackgroundColor: AppColors.bege,
-                    shape: RoundedRectangleBorder(
+                // Erro vindo do serviço (ex.: email já usado)
+                if (error != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.oliva,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  onPressed: loading ? null : onSubmit,
-                  child: loading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: AppColors.ameixa,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.error_outline, color: AppColors.bege),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            error!,
+                            style: const TextStyle(color: AppColors.bege),
                           ),
-                        )
-                      : Text(buttonLabel),
-                ),
-              ),
-              const SizedBox(height: 16),
-              // Wrap em vez de Row: se não couber numa linha, passa para a seguinte
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    switchText,
-                    style: const TextStyle(color: AppColors.bege),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.bege,
+                        ),
+                      ],
                     ),
-                    onPressed: onSwitch,
-                    child: Text(
-                      switchAction,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        decoration: TextDecoration.underline,
-                        decorationColor: AppColors.bege,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+
+                const SizedBox(height: 8),
+                PressScale(
+                  child: SizedBox(
+                    height: 52,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.bege,
+                        foregroundColor: AppColors.ameixa,
+                        disabledBackgroundColor: AppColors.bege,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onPressed: loading ? null : onSubmit,
+                      child: loading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: AppColors.ameixa,
+                              ),
+                            )
+                          : Text(buttonLabel),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Wrap em vez de Row: se não couber numa linha, passa para a seguinte
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      switchText,
+                      style: const TextStyle(color: AppColors.bege),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.bege,
+                      ),
+                      onPressed: onSwitch,
+                      child: Text(
+                        switchAction,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColors.bege,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

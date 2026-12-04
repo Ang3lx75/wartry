@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/order.dart';
 import '../models/product.dart';
+import '../services/order_service.dart' show OrderException;
+import '../services/payment_service.dart' show PaymentException;
 import '../state/providers.dart';
 import '../theme/app_colors.dart';
+import 'admin_orders_screen.dart' show orderStatusIcon;
 
 /// Ecrã "As minhas encomendas": lista das encomendas da conta,
 /// da mais recente para a mais antiga. Tocar numa abre o detalhe.
@@ -47,8 +50,11 @@ class OrdersScreen extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.receipt_long_outlined,
-                          size: 64, color: AppColors.bege),
+                      Icon(
+                        Icons.receipt_long_outlined,
+                        size: 64,
+                        color: AppColors.bege,
+                      ),
                       SizedBox(height: 16),
                       Text(
                         'Ainda não fizeste nenhuma encomenda.',
@@ -80,17 +86,111 @@ class OrdersScreen extends ConsumerWidget {
 }
 
 /// Cartão de uma encomenda: número, data, estado e total.
-/// Abre para mostrar as peças e a morada.
-class _OrderCard extends StatelessWidget {
+/// Abre para mostrar as peças e a morada; enquanto está pendente,
+/// tem o botão "Cancelar encomenda".
+class _OrderCard extends ConsumerStatefulWidget {
   final Order order;
   const _OrderCard({required this.order});
 
+  @override
+  ConsumerState<_OrderCard> createState() => _OrderCardState();
+}
+
+class _OrderCardState extends ConsumerState<_OrderCard> {
   static const TextStyle _textoClaro = TextStyle(color: AppColors.bege);
+
+  bool _busy = false;
+
+  Future<void> _cancel() async {
+    final order = widget.order;
+    final uid = ref.read(currentUserIdProvider);
+    if (uid == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await _confirmCancel()) return;
+
+    setState(() => _busy = true);
+    String message;
+    try {
+      await ref.read(orderServiceProvider).cancelOrder(order, uid);
+      message = 'Encomenda ${order.shortId} cancelada.';
+    } on OrderException catch (e) {
+      message = e.message;
+    }
+    // Volta a ler a lista (mostra o estado novo, ou o atual se já mudou).
+    ref.invalidate(ordersProvider);
+    ref.invalidate(allOrdersProvider);
+    if (mounted) setState(() => _busy = false);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.oliva,
+        content: Text(message, style: _textoClaro),
+      ),
+    );
+  }
+
+  /// Abre outra vez a página de pagamento do Stripe.
+  Future<void> _pay() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    String? error;
+    try {
+      await ref.read(paymentServiceProvider).payOrder(widget.order);
+    } on PaymentException catch (e) {
+      error = e.message;
+    }
+    if (mounted) setState(() => _busy = false);
+    if (error == null) return;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.oliva,
+        content: Text(error, style: _textoClaro),
+      ),
+    );
+  }
+
+  Future<bool> _confirmCancel() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.bege,
+        title: Text(
+          'Cancelar a encomenda ${widget.order.shortId}?',
+          style: const TextStyle(color: AppColors.ameixa),
+        ),
+        content: const Text(
+          'Não dá para desfazer. Se mudares de ideias, tens de fazer '
+          'uma encomenda nova.',
+          style: TextStyle(color: AppColors.ameixa),
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.oliva),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Voltar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.ameixa,
+              foregroundColor: AppColors.bege,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Cancelar encomenda'),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final order = widget.order;
     final address = order.address;
-    final pieces = order.totalItems == 1 ? '1 peça' : '${order.totalItems} peças';
+    final pieces = order.totalItems == 1
+        ? '1 peça'
+        : '${order.totalItems} peças';
 
     return Material(
       color: AppColors.oliva,
@@ -101,6 +201,7 @@ class _OrderCard extends StatelessWidget {
         collapsedIconColor: AppColors.bege,
         shape: const Border(),
         collapsedShape: const Border(),
+        leading: Icon(orderStatusIcon(order.status), color: AppColors.bege),
         title: Text(
           'Encomenda ${order.shortId}',
           style: const TextStyle(
@@ -138,7 +239,38 @@ class _OrderCard extends StatelessWidget {
             style: _textoClaro,
           ),
           const SizedBox(height: 8),
-          Text(PaymentMethod.label(order.paymentMethod), style: _textoClaro),
+          Text(order.paymentLabel, style: _textoClaro),
+          if (order.awaitingPayment || order.customerCanCancel) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (order.customerCanCancel)
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.bege,
+                      side: const BorderSide(color: AppColors.bege),
+                    ),
+                    onPressed: _busy ? null : _cancel,
+                    icon: const Icon(Icons.close),
+                    label: const Text('Cancelar encomenda'),
+                  ),
+                if (order.awaitingPayment &&
+                    ref.watch(paymentServiceProvider).available)
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.bege,
+                      foregroundColor: AppColors.ameixa,
+                    ),
+                    onPressed: _busy ? null : _pay,
+                    icon: const Icon(Icons.credit_card),
+                    label: const Text('Pagar agora'),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

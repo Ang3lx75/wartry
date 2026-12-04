@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, codigo]
 created: 2026-11-25
-updated: 2026-12-02
+updated: 2026-12-04
 status: growing
 summary: Mapa dos ficheiros em lib/ e o papel de cada um.
 ---
@@ -24,17 +24,22 @@ lib/
 ├── models/order.dart          → encomenda: Order, OrderLine, ShippingAddress, OrderStatus, PaymentMethod
 ├── services/order_service.dart → molde OrderService + LocalOrderService (memória)
 ├── services/firestore_order_service.dart → encomendas na coleção `orders` do Firestore
+├── services/payment_service.dart → pagamentos online: PaymentService, StripePaymentService (chama o servidor no Netlify + abre o Stripe), LocalPaymentService
 ├── state/providers.dart       → Riverpod: serviços, dados da loja, favoritos, carrinho, separador aberto
 ├── screens/cart_view.dart     → separador Carrinho (lista, total, finalizar)
-├── screens/checkout_screen.dart → Finalizar compra (morada, pagamento na entrega) e "Encomenda feita!"
+├── screens/checkout_screen.dart → Finalizar compra (morada, pagamento na entrega ou online) e "Encomenda feita!"
 ├── screens/orders_screen.dart → As minhas encomendas (lista que abre com peças e morada)
+├── screens/admin_orders_screen.dart → Gerir encomendas (só administrador): filtros por estado, mudar estado
 ├── screens/auth_screens.dart  → ecrãs Entrar e Criar conta
+├── widgets/animations.dart   → animações reutilizáveis (PressScale, PopOnChange, FadeSlideIn)
 ├── widgets/app_text_field.dart→ campo de texto bege (com olho para palavras-passe)
 ├── screens/home_screen.dart   → ecrã principal: pesquisa, categorias, grelha e barra de baixo
 ├── screens/product_detail_screen.dart → detalhe: imagem grande, preço, tamanhos, "Adicionar ao carrinho"
 ├── theme/app_colors.dart      → as 3 cores da marca
 └── widgets/product_card.dart  → o cartão de cada produto (imagem, coração, nome, preço)
 ```
+
+Fora de `lib/`: `payments/` → servidor de pagamentos no Netlify (Stripe) (ver [[Pagamentos - Stripe]]).
 
 ## Detalhes úteis
 - O preço aparece no formato português: `29,90 €` (`Product.formattedPrice`).

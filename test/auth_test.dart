@@ -171,6 +171,43 @@ void main() {
     expect(find.text('Olá, Ana!'), findsOneWidget);
   });
 
+  testWidgets('Depois de sair, o Entrar já traz o último email', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    // Sem ninguém ter entrado, o email vem vazio
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Entrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('ana@exemplo.pt'), findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Cria a conta (fica com sessão) e sai
+    await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
+    await tester.pumpAndSettle();
+    await fillSignUp(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terminar sessão'));
+    await tester.pumpAndSettle();
+
+    // Ao voltar a entrar, o email já está escrito: só falta a palavra-passe
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Entrar'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: field('Email'),
+        matching: find.text('ana@exemplo.pt'),
+      ),
+      findsOneWidget,
+    );
+    await tester.enterText(field('Palavra-passe'), 'segredo1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Entrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Olá, Ana!'), findsOneWidget);
+  });
+
   testWidgets('Do Entrar dá para ir para Criar conta', (tester) async {
     await openProfile(tester);
     await tester.tap(find.widgetWithText(OutlinedButton, 'Entrar'));

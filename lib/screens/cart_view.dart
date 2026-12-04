@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/product.dart';
 import '../services/auth_service.dart';
 import '../services/cart_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/animations.dart';
 
 /// Conteúdo do separador Carrinho (vive dentro do ecrã principal).
 class CartView extends StatelessWidget {
@@ -54,8 +56,11 @@ class CartView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.shopping_bag_outlined,
-                size: 64, color: AppColors.bege),
+            const Icon(
+              Icons.shopping_bag_outlined,
+              size: 64,
+              color: AppColors.bege,
+            ),
             const SizedBox(height: 16),
             const Text(
               'O teu carrinho está vazio.',
@@ -110,10 +115,8 @@ class CartView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             itemCount: items.length,
             separatorBuilder: (context, index) => const SizedBox(height: 12),
-            itemBuilder: (context, index) => _CartLine(
-              item: items[index],
-              cart: cart,
-            ),
+            itemBuilder: (context, index) =>
+                _CartLine(item: items[index], cart: cart),
           ),
         ),
         _buildSummary(context),
@@ -151,22 +154,24 @@ class CartView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.bege,
-              foregroundColor: AppColors.ameixa,
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          PressScale(
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.bege,
+                foregroundColor: AppColors.ameixa,
+                minimumSize: const Size.fromHeight(52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              textStyle: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+              onPressed: () => _checkout(context),
+              child: Text(
+                auth.isLoggedIn ? 'Finalizar compra' : 'Entrar para finalizar',
               ),
-            ),
-            onPressed: () => _checkout(context),
-            child: Text(
-              auth.isLoggedIn ? 'Finalizar compra' : 'Entrar para finalizar',
             ),
           ),
         ],
@@ -289,11 +294,11 @@ class _CartLine extends StatelessWidget {
   }
 
   Widget _placeholder() => Container(
-        color: AppColors.oliva,
-        child: const Center(
-          child: Icon(Icons.checkroom, size: 32, color: AppColors.bege),
-        ),
-      );
+    color: AppColors.oliva,
+    child: const Center(
+      child: Icon(Icons.checkroom, size: 32, color: AppColors.bege),
+    ),
+  );
 }
 
 /// Botão redondo bege com − ou +.

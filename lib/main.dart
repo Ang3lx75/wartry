@@ -1,5 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'firebase_options.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
@@ -9,6 +13,7 @@ import 'services/firestore_order_service.dart';
 import 'services/firestore_product_service.dart';
 import 'services/firestore_storage.dart';
 import 'services/order_service.dart';
+import 'services/payment_service.dart';
 import 'services/product_service.dart';
 import 'services/local_storage.dart';
 import 'state/providers.dart';
@@ -22,6 +27,7 @@ Future<void> main() async {
       auth: firebaseOk ? FirebaseAuthService() : LocalAuthService(),
       products: firebaseOk ? FirestoreProductService() : MockProductService(),
       orders: firebaseOk ? FirestoreOrderService() : LocalOrderService(),
+      payments: firebaseOk ? StripePaymentService() : LocalPaymentService(),
       storage: SharedPrefsStorage(),
       // Com sessão iniciada, favoritos e carrinho vão para a conta no Firestore.
       cloudStorage: firebaseOk ? FirestoreStorage.new : null,
@@ -31,9 +37,12 @@ Future<void> main() async {
 
 /// Tenta ligar ao Firebase. Se ainda não estiver configurado
 /// (falta o google-services.json), a app usa contas locais e produtos falsos.
+/// Na web não há google-services.json: as chaves vêm de `firebase_options.dart`.
 Future<bool> _initFirebase() async {
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(
+      options: kIsWeb ? DefaultFirebaseOptions.web : null,
+    );
     return true;
   } catch (e) {
     debugPrint('Firebase não configurado, a usar dados locais: $e');
@@ -51,6 +60,9 @@ class MyApp extends StatelessWidget {
   /// Onde se guardam as encomendas. Se não for dado, ficam na memória.
   final OrderService? orders;
 
+  /// Pagamentos online. Se não for dado, não há (só pagamento na entrega).
+  final PaymentService? payments;
+
   /// Onde se guardam favoritos e carrinho. Se não for dado, fica na memória.
   final LocalStorage? storage;
 
@@ -63,6 +75,7 @@ class MyApp extends StatelessWidget {
     this.auth,
     this.products,
     this.orders,
+    this.payments,
     this.storage,
     this.cloudStorage,
   });
@@ -77,6 +90,8 @@ class MyApp extends StatelessWidget {
         if (products != null)
           productServiceProvider.overrideWithValue(products!),
         if (orders != null) orderServiceProvider.overrideWithValue(orders!),
+        if (payments != null)
+          paymentServiceProvider.overrideWithValue(payments!),
         if (storage != null) localStorageProvider.overrideWithValue(storage!),
         if (cloudStorage != null)
           cloudStorageFactoryProvider.overrideWithValue(cloudStorage),
@@ -103,6 +118,15 @@ class MyApp extends StatelessWidget {
           onError: AppColors.bege,
           surface: AppColors.ameixa,
           onSurface: AppColors.bege,
+        ),
+        // Mudar de ecrã: o novo entra a deslizar e a aparecer
+        // (iPhone e Mac ficam com o deslizar nativo, que tem o gesto de voltar)
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+            TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+            TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          },
         ),
         // Barra de cima: ameixa, com título e ícones bege
         appBarTheme: const AppBarTheme(

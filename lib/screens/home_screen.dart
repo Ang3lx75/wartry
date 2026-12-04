@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../models/product.dart';
 import '../state/providers.dart';
 import '../theme/app_colors.dart';
+import '../widgets/animations.dart';
 import '../widgets/product_card.dart';
 import '../services/auth_service.dart';
 import '../services/cart_service.dart';
+import 'admin_orders_screen.dart';
 import 'auth_screens.dart';
 import 'cart_view.dart';
 import 'checkout_screen.dart';
@@ -38,6 +41,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   String _selectedCategory = 'Todos';
   String _searchQuery = '';
+  ProductSort _sort = ProductSort.recomendados;
 
   AuthService get _auth => ref.read(authServiceProvider);
   CartService get _cart => ref.read(cartProvider);
@@ -46,6 +50,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _rememberEmail();
   }
 
   // Ao sair da app (ir para segundo plano ou fechar), grava tudo outra vez.
@@ -70,39 +75,122 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void _openCart() => _goTo(HomeTab.carrinho);
 
   /// Ícone do saco com o número de peças por cima (se houver alguma).
-  Widget _bagIcon(IconData icon, {required Color badgeColor, required Color textColor}) {
+  Widget _bagIcon(
+    IconData icon, {
+    required Color badgeColor,
+    required Color textColor,
+  }) {
     return ListenableBuilder(
       listenable: _cart,
       builder: (context, _) {
         final count = _cart.totalItems;
-        return Badge(
-          isLabelVisible: count > 0,
-          label: Text('$count'),
-          backgroundColor: badgeColor,
-          textColor: textColor,
-          child: Icon(icon),
+        // O saco dá um salto sempre que o número muda
+        return PopOnChange(
+          value: count,
+          maxScale: 1.25,
+          child: Badge(
+            isLabelVisible: count > 0,
+            label: Text('$count'),
+            backgroundColor: badgeColor,
+            textColor: textColor,
+            child: Icon(icon),
+          ),
         );
       },
     );
   }
 
-  void _openLogin() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => LoginScreen(auth: _auth)),
-      );
+  /// Abre "Entrar" já com o email da última conta que entrou neste aparelho.
+  Future<void> _openLogin() async {
+    final lastEmail = await ref.read(localStorageProvider).loadLastEmail();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => LoginScreen(auth: _auth, initialEmail: lastEmail ?? ''),
+      ),
+    );
+  }
 
-  void _openSignUp() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => SignUpScreen(auth: _auth)),
-      );
+  /// Guarda o email de quem entra, para o próximo "Entrar" já o ter escrito.
+  void _rememberEmail() {
+    ref.listenManual<String?>(currentUserIdProvider, (previous, uid) {
+      final email = _auth.currentUser?.email ?? '';
+      if (uid != null && email.isNotEmpty) {
+        ref.read(localStorageProvider).saveLastEmail(email);
+      }
+    }, fireImmediately: true);
+  }
 
-  /// Produtos depois de aplicar a categoria e a pesquisa.
+  void _openSignUp() =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => SignUpScreen(auth: _auth)));
+
+  /// Produtos depois de aplicar a categoria, a pesquisa e a ordenação.
   List<Product> _filter(List<Product> all) {
-    return all.where((product) {
+    final filtered = all.where((product) {
       final matchesCategory =
           _selectedCategory == 'Todos' || product.category == _selectedCategory;
-      final matchesSearch =
-          product.name.toLowerCase().contains(_searchQuery.toLowerCase());
+      final matchesSearch = product.name.toLowerCase().contains(
+        _searchQuery.toLowerCase(),
+      );
       return matchesCategory && matchesSearch;
     }).toList();
+    return sortProducts(filtered, _sort);
+  }
+
+  /// Botão ao lado da pesquisa que abre a lista de ordenações.
+  Widget _buildSortButton() {
+    return PopupMenuButton<ProductSort>(
+      key: const Key('sortButton'),
+      tooltip: 'Ordenar',
+      initialValue: _sort,
+      color: AppColors.bege,
+      onSelected: (sort) => setState(() => _sort = sort),
+      itemBuilder: (context) => [
+        for (final sort in ProductSort.values)
+          PopupMenuItem(
+            value: sort,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 18,
+                  child: sort == _sort
+                      ? const Icon(
+                          Icons.check,
+                          size: 18,
+                          color: AppColors.oliva,
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    sort.label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.ameixa),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        height: 48,
+        width: 48,
+        decoration: BoxDecoration(
+          color: _sort == ProductSort.recomendados
+              ? AppColors.bege
+              : AppColors.oliva,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(
+          Icons.sort,
+          color: _sort == ProductSort.recomendados
+              ? AppColors.ameixa
+              : AppColors.bege,
+        ),
+      ),
+    );
   }
 
   void _toggleFavorite(String productId) =>
@@ -138,7 +226,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
         ],
       ),
-      body: _buildBody(currentIndex),
+      // Cada separador entra com um pequeno deslizar
+      body: FadeSlideIn(
+        key: ValueKey(currentIndex),
+        offset: 0.02,
+        child: _buildBody(currentIndex),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentIndex,
         onDestinationSelected: _goTo,
@@ -189,9 +282,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           auth: ref.watch(authServiceProvider),
           onBrowse: () => _goTo(HomeTab.inicio),
           onLogin: _openLogin,
-          onCheckout: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-          ),
+          onCheckout: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const CheckoutScreen())),
         );
       default:
         // Reconstrói sozinho quando alguém entra ou sai da conta
@@ -200,6 +292,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           builder: (context, _) => _buildProfile(),
         );
     }
+  }
+
+  Widget _buildSearchField() {
+    return TextField(
+      style: const TextStyle(color: AppColors.ameixa),
+      cursorColor: AppColors.ameixa,
+      onChanged: (value) => setState(() => _searchQuery = value),
+      decoration: InputDecoration(
+        hintText: 'Pesquisar',
+        hintStyle: const TextStyle(color: AppColors.oliva),
+        prefixIcon: const Icon(Icons.search, color: AppColors.ameixa),
+        filled: true,
+        fillColor: AppColors.bege,
+        contentPadding: const EdgeInsets.symmetric(vertical: 0),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
   }
 
   Widget _buildCatalog() {
@@ -212,22 +324,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         // Barra de pesquisa: fundo bege, texto ameixa
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: TextField(
-            style: const TextStyle(color: AppColors.ameixa),
-            cursorColor: AppColors.ameixa,
-            onChanged: (value) => setState(() => _searchQuery = value),
-            decoration: InputDecoration(
-              hintText: 'Pesquisar',
-              hintStyle: const TextStyle(color: AppColors.oliva),
-              prefixIcon: const Icon(Icons.search, color: AppColors.ameixa),
-              filled: true,
-              fillColor: AppColors.bege,
-              contentPadding: const EdgeInsets.symmetric(vertical: 0),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-            ),
+          child: Row(
+            children: [
+              Expanded(child: _buildSearchField()),
+              const SizedBox(width: 8),
+              _buildSortButton(),
+            ],
           ),
         ),
 
@@ -242,22 +344,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             itemBuilder: (context, index) {
               final category = _categories[index];
               final selected = _selectedCategory == category;
-              return ChoiceChip(
-                label: Text(category),
-                selected: selected,
-                backgroundColor: AppColors.bege,
-                selectedColor: AppColors.oliva,
-                showCheckmark: false,
-                side: BorderSide.none,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+              return PressScale(
+                child: ChoiceChip(
+                  label: Text(category),
+                  selected: selected,
+                  backgroundColor: AppColors.bege,
+                  selectedColor: AppColors.oliva,
+                  showCheckmark: false,
+                  side: BorderSide.none,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  labelStyle: TextStyle(
+                    color: selected ? AppColors.bege : AppColors.ameixa,
+                  ),
+                  onSelected: (_) {
+                    setState(() => _selectedCategory = category);
+                  },
                 ),
-                labelStyle: TextStyle(
-                  color: selected ? AppColors.bege : AppColors.ameixa,
-                ),
-                onSelected: (_) {
-                  setState(() => _selectedCategory = category);
-                },
               );
             },
           ),
@@ -277,7 +381,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     style: _textoClaro,
                   ),
                 )
-              : _buildProductGrid(products),
+              : _buildProductGrid(
+                  products,
+                  // Mudar categoria ou ordem volta a fazer a entrada animada
+                  animationKey: '$_selectedCategory|${_sort.name}',
+                ),
         ),
       ],
     );
@@ -298,7 +406,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.favorite_border, size: 64, color: AppColors.bege),
+              const Icon(
+                Icons.favorite_border,
+                size: 64,
+                color: AppColors.bege,
+              ),
               const SizedBox(height: 16),
               const Text(
                 'Ainda não tens favoritos.',
@@ -447,10 +559,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           style: buttonStyle,
           icon: const Icon(Icons.receipt_long_outlined),
           label: const Text('As minhas encomendas'),
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const OrdersScreen()),
-          ),
+          onPressed: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const OrdersScreen())),
         ),
+        // Só aparece a quem é administrador (documento admins/{uid})
+        if (ref.watch(isAdminProvider).value ?? false) ...[
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            style: buttonStyle,
+            icon: const Icon(Icons.local_shipping_outlined),
+            label: const Text('Gerir encomendas'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AdminOrdersScreen()),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         OutlinedButton.icon(
           style: outlineStyle,
@@ -462,25 +585,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
-  /// Grelha de 2 colunas usada no Início e nos Favoritos.
-  Widget _buildProductGrid(List<Product> products) {
+  /// Grelha usada no Início e nos Favoritos: 2 colunas no telemóvel,
+  /// mais colunas em ecrãs largos (computador, na versão web).
+  Widget _buildProductGrid(List<Product> products, {String? animationKey}) {
     final favoriteIds = ref.watch(favoritesProvider);
     return GridView.builder(
+      key: animationKey == null ? null : ValueKey(animationKey),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       itemCount: products.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 220,
         crossAxisSpacing: 12,
         mainAxisSpacing: 16,
         childAspectRatio: 0.68,
       ),
       itemBuilder: (context, index) {
         final product = products[index];
-        return ProductCard(
-          product: product,
-          isFavorite: favoriteIds.contains(product.id),
-          onFavoriteTap: () => _toggleFavorite(product.id),
-          onTap: () => _openDetail(product),
+        // Os cartões entram um a seguir ao outro
+        return FadeSlideIn(
+          index: index,
+          child: ProductCard(
+            product: product,
+            isFavorite: favoriteIds.contains(product.id),
+            onFavoriteTap: () => _toggleFavorite(product.id),
+            onTap: () => _openDetail(product),
+          ),
         );
       },
     );

@@ -18,6 +18,14 @@ class FirestoreStorage implements LocalStorage {
   Set<String>? _favoriteDocs;
   Set<String>? _cartDocs;
 
+  // O último email é do aparelho, não da conta: fica sempre no
+  // armazenamento local (`localStorageProvider`), nunca aqui.
+  @override
+  Future<String?> loadLastEmail() async => null;
+
+  @override
+  Future<void> saveLastEmail(String email) async {}
+
   FirestoreStorage(this.uid, {FirebaseFirestore? db})
     : _db = db ?? FirebaseFirestore.instance;
 

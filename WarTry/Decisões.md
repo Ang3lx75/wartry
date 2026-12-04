@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, decisoes]
 created: 2026-11-25
-updated: 2026-12-02
+updated: 2026-12-04
 status: growing
 summary: Registo das escolhas feitas no projeto e o motivo.
 ---
@@ -41,6 +41,17 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 | 02/12/2026 | Ao entrar, favoritos/carrinho de visitante **juntam-se** à conta (mesma peça soma quantidades) e o telemóvel fica limpo; ao sair, a app fica vazia | Quem enche o carrinho e carrega em "Entrar para finalizar" não pode perder as peças; os dados da conta não devem ficar à vista depois de sair |
 
 | 02/12/2026 | Encomendas em `orders` com **pagamento na entrega**; guardam nome e preço do momento; carrinho só se esvazia depois de o servidor confirmar | Pagamentos online precisam de conta num fornecedor (Stripe/MB Way) e servidor; assim a loja já aceita encomendas e o preço não muda se o produto mudar |
+| 02/12/2026 | "Novidades" ordena por `createdAt`; produtos sem data ficam no fim, o id mais alto primeiro. Ordenação é local (não usa `orderBy` do Firestore) | Os 8 produtos já no Firestore não têm data; com poucos produtos ordenar na app é simples e funciona com filtro e pesquisa |
+| 02/12/2026 | Versão **web** no Firebase Hosting (`wartry-115ea.web.app`) para amigos testarem, em vez de app iOS | Funciona em iPhone/Android/PC só com um link, sem Mac nem conta Apple paga |
+| 02/12/2026 | Ícone e splash gerados por `flutter_launcher_icons` / `flutter_native_splash` (config no `pubspec.yaml`) a partir de PNGs em `assets/` | Um só comando refaz todas as plataformas se o logótipo mudar |
+| 04/12/2026 | Animações feitas à mão (`lib/widgets/animations.dart`) com controladores, sem pacotes nem temporizadores | Sem dependências novas; os testes não ficam com temporizadores pendentes |
+| 04/12/2026 | Administrador = documento `admins/{uid}` no Firestore (criado na consola), não um email no código | Não fica nenhum email no código nem nas regras; dá para ter vários admins sem mudar a app |
+| 04/12/2026 | Estados só avançam: pendente → enviada → entregue; cancelar só antes de entregue. Regras do Firestore validam o mesmo | Um engano não estraga o histórico e um admin não consegue mexer noutros campos da encomenda |
+| 04/12/2026 | Lembrar só o **email** no aparelho (nunca a palavra-passe); a palavra-passe fica para o gestor do telemóvel/navegador via autofill | Guardar palavras-passe na app seria inseguro; o autofill do sistema já o faz de forma segura |
+| 04/12/2026 | O cliente só cancela a encomenda enquanto está **pendente** (a regra está na app e no `firestore.rules`) | Depois de enviada já há custos de envio; aí só o administrador pode cancelar |
+| 04/12/2026 | Pagamentos online com **Stripe Checkout** (página do Stripe) + servidor no **Netlify Functions** (não Cloud Functions), em modo de teste | O Blaze pedia pré-pagamento de 30 € e o Netlify é grátis e sem cartão; a chave secreta não pode estar na app; a página do Stripe trata cartão, MB WAY e segurança sem guardarmos dados de cartões |
+| 04/12/2026 | O preço cobrado vem dos `products` no servidor e `paid` só o webhook escreve | A app pode ser adulterada; o servidor é a única fonte de verdade para dinheiro |
+| 04/12/2026 | Encomenda paga online já não pode ser cancelada pelo cliente | Precisa de reembolso, que o administrador faz no painel do Stripe |
 
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.
 

@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import '../services/cart_service.dart';
 import '../services/local_storage.dart';
 import '../services/order_service.dart';
+import '../services/payment_service.dart';
 import '../services/product_service.dart';
 
 // ---------------------------------------------------------------------------
@@ -29,6 +30,11 @@ final productServiceProvider = Provider<ProductService>(
 /// Onde se guardam as encomendas (Firestore ou memória).
 final orderServiceProvider = Provider<OrderService>(
   (ref) => LocalOrderService(),
+);
+
+/// Pagamentos online (Stripe, ou indisponíveis sem Firebase).
+final paymentServiceProvider = Provider<PaymentService>(
+  (ref) => LocalPaymentService(),
 );
 
 /// Onde se guardam favoritos e carrinho sem sessão (telemóvel ou memória).
@@ -233,6 +239,19 @@ final ordersProvider = FutureProvider<List<Order>>((ref) {
   final uid = ref.watch(currentUserIdProvider);
   if (uid == null) return Future.value(const <Order>[]);
   return ref.watch(orderServiceProvider).fetchOrders(uid);
+});
+
+/// Se a conta com sessão é de administrador (falso sem sessão).
+final isAdminProvider = FutureProvider<bool>((ref) {
+  final uid = ref.watch(currentUserIdProvider);
+  if (uid == null) return Future.value(false);
+  return ref.watch(orderServiceProvider).isAdmin(uid);
+});
+
+/// Todas as encomendas da loja (ecrã "Gerir encomendas", só administradores).
+final allOrdersProvider = FutureProvider<List<Order>>((ref) {
+  ref.watch(currentUserIdProvider); // volta a carregar ao mudar de conta
+  return ref.watch(orderServiceProvider).fetchAllOrders();
 });
 
 // ---------------------------------------------------------------------------
