@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import '../services/cart_service.dart';
 import '../services/local_storage.dart';
 import '../services/order_service.dart';
+import '../services/partner_service.dart';
 import '../services/payment_service.dart';
 import '../services/product_service.dart';
 
@@ -26,6 +27,20 @@ final authServiceProvider = Provider<AuthService>((ref) {
 final productServiceProvider = Provider<ProductService>(
   (ref) => MockProductService(),
 );
+
+/// Contas de parceiro: pedidos e aprovação (Firestore ou memória).
+final partnerServiceProvider = Provider<PartnerService>(
+  (ref) => LocalPartnerService(),
+);
+
+/// Contas de parceiro DESLIGADAS por agora (decidido a 04/12/2026): é o
+/// administrador quem põe as peças. Para voltar a ligar, muda para `true`:
+/// aparece "Comprador / Parceiro" ao criar conta, o aviso de pedido pendente,
+/// a "Área do parceiro" e "Aprovar parceiros" no Perfil.
+const kPartnersEnabled = false;
+
+/// Se as contas de parceiro estão ligadas (os testes podem forçar `true`).
+final partnersEnabledProvider = Provider<bool>((ref) => kPartnersEnabled);
 
 /// Onde se guardam as encomendas (Firestore ou memória).
 final orderServiceProvider = Provider<OrderService>(
@@ -163,9 +178,16 @@ bool _storeReady(Ref ref) {
   return data.hasValue && !data.isLoading;
 }
 
-/// Lista de produtos da loja (vazia enquanto carrega).
+/// Lista de produtos da loja, sem os escondidos (vazia enquanto carrega).
+/// O carrinho usa `storeDataProvider` direto, para não perder peças escondidas.
 final productsProvider = Provider<List<Product>>((ref) {
-  return ref.watch(storeDataProvider).value?.products ?? const [];
+  final all = ref.watch(storeDataProvider).value?.products ?? const [];
+  return all.where((p) => !p.hidden).toList();
+});
+
+/// Todos os produtos, incluindo os escondidos ("Gerir produtos").
+final adminProductsProvider = FutureProvider.autoDispose<List<Product>>((ref) {
+  return ref.watch(productServiceProvider).fetchProducts();
 });
 
 // ---------------------------------------------------------------------------
@@ -246,6 +268,31 @@ final isAdminProvider = FutureProvider<bool>((ref) {
   final uid = ref.watch(currentUserIdProvider);
   if (uid == null) return Future.value(false);
   return ref.watch(orderServiceProvider).isAdmin(uid);
+});
+
+// ---------------------------------------------------------------------------
+// Parceiros
+// ---------------------------------------------------------------------------
+
+/// Estado de parceiro da conta com sessão (comprador sem sessão).
+/// Recarrega com `ref.invalidate(partnerStatusProvider)`.
+final partnerStatusProvider = FutureProvider<PartnerStatus>((ref) {
+  final uid = ref.watch(currentUserIdProvider);
+  if (uid == null || !ref.watch(partnersEnabledProvider)) {
+    return Future.value(PartnerStatus.none);
+  }
+  return ref.watch(partnerServiceProvider).status(uid);
+});
+
+/// Se a conta com sessão é de parceiro aprovado.
+final isPartnerProvider = Provider<bool>(
+  (ref) => ref.watch(partnerStatusProvider).value == PartnerStatus.approved,
+);
+
+/// Pedidos de parceiro pendentes (ecrã "Aprovar parceiros", só administradores).
+final partnerRequestsProvider = FutureProvider<List<PartnerRequest>>((ref) {
+  ref.watch(currentUserIdProvider); // volta a carregar ao mudar de conta
+  return ref.watch(partnerServiceProvider).fetchRequests();
 });
 
 /// Todas as encomendas da loja (ecrã "Gerir encomendas", só administradores).

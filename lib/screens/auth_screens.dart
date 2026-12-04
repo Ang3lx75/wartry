@@ -1,25 +1,32 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import '../services/partner_service.dart';
+import '../state/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animations.dart';
 import '../widgets/app_text_field.dart';
 
-/// Ecrã "Criar conta": nome, email, palavra-passe e confirmação.
-class SignUpScreen extends StatefulWidget {
+/// Ecrã "Criar conta": tipo de conta (comprador ou parceiro), nome, email,
+/// palavra-passe e confirmação.
+class SignUpScreen extends ConsumerStatefulWidget {
   final AuthService auth;
   const SignUpScreen({super.key, required this.auth});
 
   @override
-  State<SignUpScreen> createState() => _SignUpScreenState();
+  ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-class _SignUpScreenState extends State<SignUpScreen> {
+class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+
+  /// Tipo de conta escolhido: comprador (por omissão) ou parceiro.
+  bool _partner = false;
   bool _loading = false;
   String? _error;
 
@@ -43,8 +50,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
         email: _email.text,
         password: _password.text,
       );
+      var welcome = 'Conta criada. Bem-vindo, ${_name.text.trim()}!';
+      final uid = widget.auth.currentUser?.id;
+      if (_partner && uid != null) {
+        // A conta já existe; se o pedido falhar, fica de comprador.
+        try {
+          await ref
+              .read(partnerServiceProvider)
+              .request(uid: uid, name: _name.text, email: _email.text);
+          welcome =
+              'Conta criada. O pedido de parceiro está à espera '
+              'de aprovação.';
+        } on PartnerException catch (e) {
+          welcome = 'Conta criada, mas: ${e.message}';
+        }
+        ref.invalidate(partnerStatusProvider);
+      }
       if (!mounted) return;
-      _showWelcome(context, 'Conta criada. Bem-vindo, ${_name.text.trim()}!');
+      _showWelcome(context, welcome);
       Navigator.of(context).pop();
     } on AuthException catch (e) {
       setState(() => _error = e.message);
@@ -61,6 +84,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
       formKey: _formKey,
       error: _error,
       fields: [
+        // Só com as contas de parceiro ligadas (kPartnersEnabled)
+        if (ref.watch(partnersEnabledProvider))
+          _AccountTypePicker(
+            partner: _partner,
+            onChanged: (value) => setState(() => _partner = value),
+          ),
         AppTextField(
           label: 'Nome',
           icon: Icons.person_outline,
@@ -266,8 +295,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return _AuthLayout(
       title: 'Recuperar acesso',
       subtitle:
-          'Enviamos-te um email com um link para escolheres '
-          'uma palavra-passe nova.',
+          'Enviamos-te um email com um link para alterares '
+          'a palavra-passe.',
       formKey: _formKey,
       error: _error,
       fields: [
@@ -301,6 +330,58 @@ void _showWelcome(BuildContext context, String message) {
         content: Text(message, style: const TextStyle(color: AppColors.bege)),
       ),
     );
+}
+
+/// Escolha do tipo de conta ao criar conta: "Comprador" ou "Parceiro".
+class _AccountTypePicker extends StatelessWidget {
+  final bool partner;
+  final ValueChanged<bool> onChanged;
+
+  const _AccountTypePicker({required this.partner, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(
+              value: false,
+              label: Text('Comprador'),
+              icon: Icon(Icons.shopping_bag_outlined),
+            ),
+            ButtonSegment(
+              value: true,
+              label: Text('Parceiro'),
+              icon: Icon(Icons.storefront_outlined),
+            ),
+          ],
+          selected: {partner},
+          showSelectedIcon: false,
+          onSelectionChanged: (value) => onChanged(value.first),
+          style: SegmentedButton.styleFrom(
+            backgroundColor: AppColors.ameixa,
+            foregroundColor: AppColors.bege,
+            selectedBackgroundColor: AppColors.bege,
+            selectedForegroundColor: AppColors.ameixa,
+            side: const BorderSide(color: AppColors.bege, width: 1.5),
+            minimumSize: const Size.fromHeight(48),
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          partner
+              ? 'Vendes as tuas peças na Wartry. O pedido fica à espera de '
+                    'aprovação; entretanto podes comprar normalmente.'
+              : 'Compras peças, guardas favoritos e fazes encomendas.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.bege, fontSize: 13),
+        ),
+      ],
+    );
+  }
 }
 
 /// Aspeto comum aos dois ecrãs: título, campos, erro, botão e link de troca.

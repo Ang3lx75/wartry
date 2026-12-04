@@ -52,6 +52,13 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 | 04/12/2026 | Pagamentos online com **Stripe Checkout** (página do Stripe) + servidor no **Netlify Functions** (não Cloud Functions), em modo de teste | O Blaze pedia pré-pagamento de 30 € e o Netlify é grátis e sem cartão; a chave secreta não pode estar na app; a página do Stripe trata cartão, MB WAY e segurança sem guardarmos dados de cartões |
 | 04/12/2026 | O preço cobrado vem dos `products` no servidor e `paid` só o webhook escreve | A app pode ser adulterada; o servidor é a única fonte de verdade para dinheiro |
 | 04/12/2026 | Encomenda paga online já não pode ser cancelada pelo cliente | Precisa de reembolso, que o administrador faz no painel do Stripe |
+| 04/12/2026 | **Conta de parceiro** (dono das peças) separada da de comprador; cada produto tem `ownerId` e o parceiro só edita os seus, o administrador edita todos | Permite mais parceiros no futuro sem darem acesso à loja toda |
+| 04/12/2026 | Fotos dos produtos no **Cloudinary** (grátis), com envio assinado pelo servidor do Netlify | O Firebase Storage exige o Blaze (pré-pagamento de 30 €); o parceiro tem de pôr fotos sozinho a partir da app |
+| 04/12/2026 | Parceiro ainda **não** vê encomendas; pagamentos continuam todos na conta Stripe da loja | Começar pelo essencial (produtos e fotos); dividir pagamentos fica para o Stripe Connect |
+| 04/12/2026 | O parceiro **também compra** com a mesma conta; os 8 produtos atuais ficam do **administrador** | Menos código e o parceiro testa a loja como cliente; ele gere só as peças que criar |
+| 04/12/2026 | Tipo de conta escolhido ao **criar conta** (Comprador/Parceiro); "Parceiro" fica **pendente** até o administrador aprovar | Qualquer pessoa pode pedir, mas só pessoas aprovadas põem peças à venda |
+| 04/12/2026 | **Contas de parceiro desligadas** (`kPartnersEnabled = false`); o **administrador põe todas as peças** | Os parceiros podiam desistir por preguiça de meter as peças; o código fica pronto para voltar a ligar |
+| 04/12/2026 | Produtos **escondem-se** (`hidden`) em vez de se apagarem; ids novos = maior id + 1 | Apagar partia carrinhos e encomendas antigas; ids numéricos seguem os 8 atuais |
 
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.
 

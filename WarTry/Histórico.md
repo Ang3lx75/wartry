@@ -74,7 +74,17 @@ Entradas antigas (23/11 a 25/11): [[Histórico - Arquivo]].
 
 ### 04/12/2026 (pagamentos)
 - 💳 **Pagamentos online com Stripe** (modo de teste): Cloud Functions `createCheckoutSession` e `stripeWebhook` em `functions/`; `PaymentService` (`StripePaymentService` / `LocalPaymentService`); checkout com escolha "na entrega" ou "cartão ou MB WAY"; campo `paid` nas encomendas; botão "Pagar agora". Regras: `paid` só pelo servidor. Novo `test/payment_test.dart`; 68 testes passam. 
-- 🔁 O Blaze pedia **pré-pagamento de 30 €** → servidor passou das Cloud Functions para o **Netlify** (grátis): `payments/` com `/api/checkout` e `/api/stripe-webhook`; a app chama-o por HTTP com o token do Firebase (`http` em vez de `cloud_functions`). 70 testes passam. Servidor publicado em `wartry-pagamentos.netlify.app` (foi preciso pôr o site **público** e fixar `jwks-rsa` 3.2.2), webhook do Stripe criado, regras publicadas pelo terminal e site republicado. ✅ Pagamento de teste com o cartão 4242 no site: a encomenda ficou "Paga". Ver [[Pagamentos - Stripe]].
+- 🔁 O Blaze pedia **pré-pagamento de 30 €** → servidor passou das Cloud Functions para o **Netlify** (grátis): `payments/` com `/api/checkout` e `/api/stripe-webhook`; a app chama-o por HTTP com o token do Firebase (`http` em vez de `cloud_functions`). 70 testes passam. Servidor publicado em `wartry-pagamentos.netlify.app` (foi preciso pôr o site **público** e fixar `jwks-rsa` 3.2.2), webhook do Stripe criado, regras publicadas pelo terminal e site republicado. ✅ Pagamento de teste com o cartão 4242 no site: a encomenda ficou "Paga".
+- 💾 Commit `0719244` com todo o trabalho que estava por guardar (pagamentos, gerir/cancelar encomendas, animações, ícone e splash) e **push** para o GitHub.
+- ✅ Testados no site/telemóvel: cancelar encomenda como cliente, lembrar o email, e o fluxo completo (conta, favoritos, carrinho, encomenda) no PC e no iPhone. Ver [[Pagamentos - Stripe]].
+
+- 🤝 **Conta de parceiro** (1.º passo): `isPartner` no `ProductService` (`partners/{uid}`), `isPartnerProvider`, "Área do parceiro" → "Os meus produtos" no Perfil (`partner_screen.dart`, ainda vazio), regra de `partners` em `firestore.rules`. Decidido: o parceiro também compra; os 8 produtos ficam do administrador. Novo `test/partner_test.dart`; 73 testes passam. Regras publicadas e site republicado.
+
+- 🤝 **Comprador ou Parceiro ao criar conta**: `PartnerService` próprio (`partners/{uid}` com `status` pendente/aprovado; sem `status` = aprovado), aviso "à espera de aprovação" no Perfil, ecrã "Aprovar parceiros" para o administrador, regras novas de `partners`. 78 testes passam. Regras publicadas e site republicado.
+
+- 💤 **Contas de parceiro desligadas** com o interruptor `kPartnersEnabled` (`lib/state/providers.dart`): sem escolha ao criar conta nem áreas de parceiro no Perfil; o código fica para voltar. Próximo: "Gerir produtos" pelo administrador. 80 testes passam. Site republicado.
+- 🛍️ **"Gerir produtos"** no Perfil (só administrador, `admin_products_screen.dart`): lista com interruptor "Na loja / Escondido", "Novo produto" e edição (nome, **descrição**, preço, categoria, tamanhos). Produto ganhou `description` e `hidden`; a loja não mostra os escondidos; o detalhe mostra a descrição. `firestore.rules`: só o administrador cria/edita produtos (ninguém apaga). 89 testes passam. Regras publicadas e site republicado.
+- 📄 **README.md** reescrito em português: o que a app faz, tecnologia, comandos, como publicar e organização das pastas.
 
 > Reconstruído a partir dos ficheiros do projeto — se faltar algo, acrescenta.
 

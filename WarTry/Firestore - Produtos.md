@@ -38,7 +38,8 @@ service cloud.firestore {
 O ficheiro `firestore.rules` na raiz do projeto tem a versão completa. Cola-se na consola (Firestore → Regras) quando o código passar a guardar estes dados na nuvem:
 - `products` — leitura livre, escrita bloqueada.
 - `users/{uid}/...` (ex.: `favorites`, `cart`) — só o dono (a conta com sessão iniciada) lê e escreve.
-- `orders/{id}` com campo `userId` — o dono cria (com o próprio uid, `status: pendente`) e lê as suas. O **administrador** lê todas e só muda `status`/`updatedAt` pelos passos pendente → enviada/cancelada, enviada → entregue/cancelada. Ninguém apaga.
+- `orders/{id}` com campo `userId` — o dono cria (com o próprio uid, `status: pendente`) e lê as suas. O **administrador** lê todas e só muda `status`/`updatedAt` pelos passos pendente → enviada/cancelada, enviada → entregue/cancelada. Ninguém apaga. Campo `paid` (+ `paidAt`, `amountPaid`, `stripe…`) só o servidor de pagamentos escreve; o cliente não cria encomendas já pagas nem cancela uma paga — ver [[Pagamentos - Stripe]].
+- Publicar as regras pelo terminal: `firebase.cmd deploy --only firestore:rules` (o `firebase.json` já aponta para `firestore.rules`).
 - `admins/{uid}` — documento vazio criado à mão na consola para cada administrador (ID = UID da conta em Authentication). Cada um só lê o seu; ninguém escreve pela app.
 - Tudo o resto fechado.
 

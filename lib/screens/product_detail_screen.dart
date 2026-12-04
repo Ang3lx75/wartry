@@ -149,6 +149,22 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               ),
             ),
           ),
+          // Descrição (só se o administrador a escreveu)
+          if (product.description.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            FadeSlideIn(
+              index: 3,
+              offset: 0.3,
+              child: Text(
+                product.description,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.4,
+                  color: AppColors.bege,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
 
           // Tamanhos

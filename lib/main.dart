@@ -10,9 +10,11 @@ import 'screens/home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/firebase_auth_service.dart';
 import 'services/firestore_order_service.dart';
+import 'services/firestore_partner_service.dart';
 import 'services/firestore_product_service.dart';
 import 'services/firestore_storage.dart';
 import 'services/order_service.dart';
+import 'services/partner_service.dart';
 import 'services/payment_service.dart';
 import 'services/product_service.dart';
 import 'services/local_storage.dart';
@@ -27,6 +29,7 @@ Future<void> main() async {
       auth: firebaseOk ? FirebaseAuthService() : LocalAuthService(),
       products: firebaseOk ? FirestoreProductService() : MockProductService(),
       orders: firebaseOk ? FirestoreOrderService() : LocalOrderService(),
+      partners: firebaseOk ? FirestorePartnerService() : LocalPartnerService(),
       payments: firebaseOk ? StripePaymentService() : LocalPaymentService(),
       storage: SharedPrefsStorage(),
       // Com sessão iniciada, favoritos e carrinho vão para a conta no Firestore.
@@ -60,6 +63,13 @@ class MyApp extends StatelessWidget {
   /// Onde se guardam as encomendas. Se não for dado, ficam na memória.
   final OrderService? orders;
 
+  /// Contas de parceiro (pedidos e aprovação). Se não for dado, na memória.
+  final PartnerService? partners;
+
+  /// Liga/desliga as contas de parceiro. Se não for dado, usa
+  /// `kPartnersEnabled` (desligado por agora).
+  final bool? partnersEnabled;
+
   /// Pagamentos online. Se não for dado, não há (só pagamento na entrega).
   final PaymentService? payments;
 
@@ -75,6 +85,8 @@ class MyApp extends StatelessWidget {
     this.auth,
     this.products,
     this.orders,
+    this.partners,
+    this.partnersEnabled,
     this.payments,
     this.storage,
     this.cloudStorage,
@@ -90,6 +102,10 @@ class MyApp extends StatelessWidget {
         if (products != null)
           productServiceProvider.overrideWithValue(products!),
         if (orders != null) orderServiceProvider.overrideWithValue(orders!),
+        if (partners != null)
+          partnerServiceProvider.overrideWithValue(partners!),
+        if (partnersEnabled != null)
+          partnersEnabledProvider.overrideWithValue(partnersEnabled!),
         if (payments != null)
           paymentServiceProvider.overrideWithValue(payments!),
         if (storage != null) localStorageProvider.overrideWithValue(storage!),

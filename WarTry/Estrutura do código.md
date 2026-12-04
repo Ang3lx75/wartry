@@ -30,6 +30,10 @@ lib/
 ├── screens/checkout_screen.dart → Finalizar compra (morada, pagamento na entrega ou online) e "Encomenda feita!"
 ├── screens/orders_screen.dart → As minhas encomendas (lista que abre com peças e morada)
 ├── screens/admin_orders_screen.dart → Gerir encomendas (só administrador): filtros por estado, mudar estado
+├── screens/admin_products_screen.dart → Gerir produtos (só administrador): lista, esconder/mostrar, criar e editar
+├── screens/partner_screen.dart → Os meus produtos (só parceiro, documento `partners/{uid}`); por agora vazio
+├── screens/partner_requests_screen.dart → Aprovar parceiros (só administrador): aprovar/recusar pedidos
+├── services/partner_service.dart → PartnerService (pedido, estado, aprovar/recusar) + LocalPartnerService; Firestore em firestore_partner_service.dart
 ├── screens/auth_screens.dart  → ecrãs Entrar e Criar conta
 ├── widgets/animations.dart   → animações reutilizáveis (PressScale, PopOnChange, FadeSlideIn)
 ├── widgets/app_text_field.dart→ campo de texto bege (com olho para palavras-passe)

@@ -10,10 +10,22 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // Produtos: leitura livre; só se mudam na consola.
+    // Produtos: leitura livre. Só o administrador cria e edita
+    // ("Gerir produtos" no Perfil), com os campos certos.
+    // Ninguém apaga pela app: esconde-se com `hidden: true`.
+    function validProduct(p) {
+      return p.name is string && p.name.size() > 0 && p.name.size() <= 80
+        && p.category is string && p.category.size() > 0
+        && p.price is number && p.price > 0
+        && p.sizes is list && p.sizes.size() > 0
+        && p.get('description', '') is string
+        && p.get('description', '').size() <= 1000
+        && p.get('hidden', false) is bool;
+    }
     match /products/{id} {
       allow read: if true;
-      allow write: if false;
+      allow create, update: if isAdmin() && validProduct(request.resource.data);
+      allow delete: if false;
     }
 
     // Dados de cada utilizador: users/{uid}/favorites/{productId}, users/{uid}/cart/{linha}
@@ -27,6 +39,22 @@ service cloud.firestore {
     match /admins/{uid} {
       allow read: if isOwner(uid);
       allow write: if false;
+    }
+
+    // Parceiros (donos das peças): partners/{uid} com `status`.
+    // Quem escolhe "Parceiro" ao criar conta cria o seu documento `pendente`;
+    // só o administrador aprova (pendente → aprovado) ou recusa (apaga).
+    // Um documento sem `status` (criado à mão na consola) conta como aprovado.
+    match /partners/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.keys().hasOnly(['status', 'name', 'email', 'createdAt']);
+      allow update: if isAdmin()
+        && resource.data.status == 'pendente'
+        && request.resource.data.status == 'aprovado'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedAt']);
+      allow delete: if isAdmin();
     }
 
     // Encomendas: orders/{orderId} com campo `userId`.

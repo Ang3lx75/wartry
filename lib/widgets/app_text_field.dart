@@ -18,6 +18,9 @@ class AppTextField extends StatefulWidget {
   /// (ex.: `AutofillHints.email`, `AutofillHints.password`).
   final Iterable<String>? autofillHints;
 
+  /// Mais de 1 para textos compridos (ex.: descrição de um produto).
+  final int maxLines;
+
   const AppTextField({
     super.key,
     required this.label,
@@ -29,6 +32,7 @@ class AppTextField extends StatefulWidget {
     this.textInputAction,
     this.onSubmitted,
     this.autofillHints,
+    this.maxLines = 1,
   });
 
   @override
@@ -53,6 +57,8 @@ class _AppTextFieldState extends State<AppTextField> {
       textInputAction: widget.textInputAction,
       onFieldSubmitted: widget.onSubmitted,
       autofillHints: widget.autofillHints,
+      minLines: widget.maxLines > 1 ? 2 : null,
+      maxLines: widget.isPassword ? 1 : widget.maxLines,
       autocorrect: !widget.isPassword,
       enableSuggestions: !widget.isPassword,
       style: const TextStyle(color: AppColors.ameixa),

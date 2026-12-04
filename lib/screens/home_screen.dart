@@ -8,9 +8,13 @@ import '../widgets/animations.dart';
 import '../widgets/product_card.dart';
 import '../services/auth_service.dart';
 import '../services/cart_service.dart';
+import '../services/partner_service.dart';
 import 'admin_orders_screen.dart';
+import 'admin_products_screen.dart';
 import 'auth_screens.dart';
 import 'cart_view.dart';
+import 'partner_requests_screen.dart';
+import 'partner_screen.dart';
 import 'checkout_screen.dart';
 import 'orders_screen.dart';
 import 'product_detail_screen.dart';
@@ -572,6 +576,60 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AdminOrdersScreen()),
             ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            style: buttonStyle,
+            icon: const Icon(Icons.checkroom_outlined),
+            label: const Text('Gerir produtos'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AdminProductsScreen()),
+            ),
+          ),
+          if (ref.watch(partnersEnabledProvider)) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              style: buttonStyle,
+              icon: const Icon(Icons.how_to_reg_outlined),
+              label: const Text('Aprovar parceiros'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const PartnerRequestsScreen(),
+                ),
+              ),
+            ),
+          ],
+        ],
+        // Pedido de parceiro feito ao criar a conta, ainda por aprovar
+        if (ref.watch(partnerStatusProvider).value ==
+            PartnerStatus.pending) ...[
+          const SizedBox(height: 24),
+          const Text(
+            'Pedido de parceiro à espera de aprovação.\n'
+            'Entretanto podes comprar normalmente.',
+            textAlign: TextAlign.center,
+            style: _textoClaro,
+          ),
+        ],
+        // Área do parceiro: só a parceiros aprovados (partners/{uid})
+        if (ref.watch(isPartnerProvider)) ...[
+          const SizedBox(height: 24),
+          const Text(
+            'Área do parceiro',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.bege,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            style: buttonStyle,
+            icon: const Icon(Icons.storefront_outlined),
+            label: const Text('Os meus produtos'),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const PartnerScreen())),
           ),
         ],
         const SizedBox(height: 12),
