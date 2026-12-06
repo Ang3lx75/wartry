@@ -60,6 +60,7 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 | 04/12/2026 | **Contas de parceiro desligadas** (`kPartnersEnabled = false`); o **administrador põe todas as peças** | Os parceiros podiam desistir por preguiça de meter as peças; o código fica pronto para voltar a ligar |
 | 05/12/2026 | Recomendador com **altura/peso e medidas opcionais**; medidas **só na conta** (nunca no aparelho) | Altura/peso é rápido; peito/cintura dão mais precisão; são dados pessoais, o utilizador quis na conta |
 | 06/12/2026 | Provador **desenhado em código** (silhueta + peça fictícia), não 3D nem IA | Sem fotos nem modelos 3D ainda; grátis, sem pacotes, funciona no site; as medidas reais das peças entram depois |
+| 06/12/2026 | Provador passa a **3D feito em código** (motor próprio no CustomPainter), não ficheiros `.glb` | O 2D parecia pouco; assim o manequim muda com as medidas, roda, não precisa de pacotes nem de modelos pesados |
 | 04/12/2026 | Produtos **escondem-se** (`hidden`) em vez de se apagarem; ids novos = maior id + 1 | Apagar partia carrinhos e encomendas antigas; ids numéricos seguem os 8 atuais |
 
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.

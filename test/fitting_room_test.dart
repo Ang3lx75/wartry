@@ -93,6 +93,14 @@ void main() {
         findsOneWidget,
       );
 
+      // Roda o manequim com o dedo
+      expect(find.text('Arrasta para rodar'), findsOneWidget);
+      await tester.drag(
+        find.byKey(const ValueKey('fitting-room-figure')),
+        const Offset(-150, 0),
+      );
+      await tester.pump();
+
       await tester.tap(find.widgetWithText(ChoiceChip, 'XL'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Tamanho XL: Larga'), findsOneWidget);

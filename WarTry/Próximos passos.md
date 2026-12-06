@@ -68,6 +68,8 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 - [ ] Experimentar no site num hoodie, nas calças e nas sapatilhas.
 - [x] **Provador desenhado** — 06/12/2026: "Experimentar no provador" no detalhe (t-shirts, hoodies, calças); silhueta com as medidas + peça fictícia; trocar de tamanho mostra apertada/fica bem/larga e curta/comprida. 109 testes passam.
 - [x] Site republicado com o provador — 06/12/2026.
+- [x] **Provador em 3D** (feito em código, sem ficheiros) — 06/12/2026: manequim com volumes pelas medidas, roda com o dedo, luz e sombra. 109 testes passam.
+- [x] Site republicado com o provador 3D — 06/12/2026.
 - [ ] Experimentar o provador no telemóvel (t-shirt, hoodie e calças, trocar de tamanho).
 - [ ] Quando houver peças reais: medidas reais de cada peça (peito/comprimento) em vez das habituais do tamanho.
 - [ ] (Ideia) Afinar as tabelas com as medidas reais das peças (cada marca veste diferente).

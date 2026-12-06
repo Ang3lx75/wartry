@@ -32,7 +32,8 @@ lib/
 ├── screens/admin_orders_screen.dart → Gerir encomendas (só administrador): filtros por estado, mudar estado
 ├── models/size_profile.dart + services/size_recommender.dart → medidas do cliente e regras do tamanho recomendado
 ├── widgets/size_finder_sheet.dart → folha "Qual é o meu tamanho?" (abre no detalhe do produto)
-├── widgets/fitting_room.dart  → Provador: ecrã + desenho (CustomPainter) do corpo com a peça; regras `tryOn` no size_recommender
+├── widgets/fitting_room.dart  → Provador: ecrã (tamanhos, "Escolher", arrastar para rodar); regras `tryOn` no size_recommender
+├── widgets/fitting_room_3d.dart → manequim 3D feito em código (`Mannequin` + `Mannequin3DPainter`)
 ├── screens/admin_products_screen.dart → Gerir produtos (só administrador): lista, esconder/mostrar, criar e editar
 ├── screens/partner_screen.dart → Os meus produtos (só parceiro, documento `partners/{uid}`); por agora vazio
 ├── screens/partner_requests_screen.dart → Aprovar parceiros (só administrador): aprovar/recusar pedidos
