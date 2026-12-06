@@ -62,8 +62,9 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 ## 📏 Recomendador de tamanhos — 05/12/2026
 - [x] Código: "Qual é o meu tamanho?" no detalhe (altura/peso, "Tenho as medidas", pé nos sapatos); medidas na conta.
 - [x] Regras do recomendador verificadas com o `dart` (28/28 certas, cópia sem Flutter) — 06/12/2026. `flutter test --platform chrome` com Opera/Edge fica pendurado (não serve).
-- [ ] Desbloquear o `flutter_tester.exe` (Segurança do Windows → Controlo de aplicações e browser → Smart App Control) e correr `flutter test` (inclui `test/size_recommender_test.dart`).
-- [x] Site republicado com o recomendador — 06/12/2026 (o Windows bloqueia o `font-subset.exe`: construir com `flutter build web --no-tree-shake-icons`).
+- [x] Smart App Control desligado e `flutter test` a correr — 06/12/2026: **102 testes passam** (corrigida a linha "Tamanho", que saía do ecrã em telemóveis estreitos).
+- [x] Site republicado com a correção da linha "Tamanho" — 06/12/2026.
+- [x] Site republicado com o recomendador — 06/12/2026.
 - [ ] Experimentar no site num hoodie, nas calças e nas sapatilhas.
 - [ ] (Ideia) Afinar as tabelas com as medidas reais das peças (cada marca veste diferente).
 
@@ -100,7 +101,7 @@ Para já é o administrador quem põe todas as peças (os parceiros podiam desis
 - [x] **Publicar a versão web** — feito a 02/12/2026: https://wartry-115ea.web.app
 - [x] Republicar o site com o ícone e o splash novos — feito a 04/12/2026.
 - [x] Testar no site: criar conta, favoritos, carrinho e uma encomenda (no PC e no iPhone). — testado a 04/12/2026 ✅
-- [ ] Para atualizar o site depois de mudanças: `flutter build web --no-tree-shake-icons` (enquanto o Smart App Control bloquear o Flutter) e depois `firebase.cmd deploy --only hosting` (no PowerShell usa `firebase.cmd`, não `firebase`).
+- [ ] Para atualizar o site depois de mudanças: `flutter build web` (o Smart App Control já está desligado) e depois `firebase.cmd deploy --only hosting` (no PowerShell usa `firebase.cmd`, não `firebase`).
 - [ ] (Opcional) Endereço mais curto: criar um segundo site no Hosting, ex.: `wartry.web.app`, se o nome estiver livre.
 
 ## 🧰 Organização

@@ -170,16 +170,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           const SizedBox(height: 24),
 
           // Tamanhos (+ "Qual é o meu tamanho?" nas peças com tamanhos)
-          Row(
+          // Wrap: em ecrãs estreitos o botão passa para a linha de baixo
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Expanded(
-                child: Text(
-                  'Tamanho',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.bege,
-                  ),
+              const Text(
+                'Tamanho',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.bege,
                 ),
               ),
               if (sizeKindOf(product) != SizeKind.none)
