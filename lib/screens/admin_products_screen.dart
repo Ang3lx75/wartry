@@ -81,6 +81,54 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
     );
   }
 
+  /// A pôr datas nos produtos que não têm (desativa o botão).
+  bool _fillingDates = false;
+
+  /// Grava `createdAt` nos produtos sem data, para "Novidades" ordenar bem.
+  Future<void> _fillDates(List<Product> undated) async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _fillingDates = true);
+    String? error;
+    try {
+      await fillMissingDates(ref.read(productServiceProvider), undated);
+    } on ProductException catch (e) {
+      error = e.message;
+    }
+    ref.invalidate(adminProductsProvider);
+    ref.invalidate(productListProvider);
+    if (!mounted) return;
+    setState(() => _fillingDates = false);
+    _showMessage(
+      messenger,
+      error ?? 'Datas gravadas em ${undated.length} produtos.',
+    );
+  }
+
+  /// Aviso "N produtos sem data" com o botão "Pôr datas".
+  Widget _buildUndatedBanner(List<Product> undated) => Material(
+    color: AppColors.bege,
+    borderRadius: BorderRadius.circular(12),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${undated.length} produtos sem data: em "Novidades" '
+              'ficam no fim.',
+              style: const TextStyle(color: AppColors.ameixa),
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.oliva),
+            onPressed: _fillingDates ? null : () => _fillDates(undated),
+            child: const Text('Pôr datas'),
+          ),
+        ],
+      ),
+    ),
+  );
+
   void _open([Product? product]) {
     final all = ref.read(adminProductsProvider).value ?? const <Product>[];
     final categories = {for (final p in all) p.category}.toList()..sort();
@@ -139,10 +187,21 @@ class _AdminProductsScreenState extends ConsumerState<AdminProductsScreen> {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, i) {
                 if (i == 0) {
-                  return Text(
-                    '${all.length} produtos · ${all.length - hidden} na loja'
-                    '${hidden > 0 ? ' · $hidden escondidos' : ''}',
-                    style: _textoClaro,
+                  final undated = all.where((p) => p.createdAt == null);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        '${all.length} produtos · '
+                        '${all.length - hidden} na loja'
+                        '${hidden > 0 ? ' · $hidden escondidos' : ''}',
+                        style: _textoClaro,
+                      ),
+                      if (undated.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _buildUndatedBanner(undated.toList()),
+                      ],
+                    ],
                   );
                 }
                 final product = all[i - 1];

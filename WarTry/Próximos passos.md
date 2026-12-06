@@ -2,7 +2,7 @@
 type: note
 tags: [wartry, tarefas]
 created: 2026-11-25
-updated: 2026-12-04
+updated: 2026-12-06
 summary: Sugestões ordenadas do que fazer a seguir na Wartry.
 ---
 # Próximos passos
@@ -59,6 +59,14 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 - [ ] **Fotos com Cloudinary**: criar conta grátis; o servidor no Netlify assina cada envio (segredo só no Netlify); a app envia a foto e guarda o link em `imageUrl`.
 - [x] Site republicado sem a escolha "Comprador / Parceiro" — 04/12/2026.
 
+## 📏 Recomendador de tamanhos — 05/12/2026
+- [x] Código: "Qual é o meu tamanho?" no detalhe (altura/peso, "Tenho as medidas", pé nos sapatos); medidas na conta.
+- [x] Regras do recomendador verificadas com o `dart` (28/28 certas, cópia sem Flutter) — 06/12/2026. `flutter test --platform chrome` com Opera/Edge fica pendurado (não serve).
+- [ ] Desbloquear o `flutter_tester.exe` (Segurança do Windows → Controlo de aplicações e browser → Smart App Control) e correr `flutter test` (inclui `test/size_recommender_test.dart`).
+- [x] Site republicado com o recomendador — 06/12/2026 (o Windows bloqueia o `font-subset.exe`: construir com `flutter build web --no-tree-shake-icons`).
+- [ ] Experimentar no site num hoodie, nas calças e nas sapatilhas.
+- [ ] (Ideia) Afinar as tabelas com as medidas reais das peças (cada marca veste diferente).
+
 ## 💤 Conta de parceiro — EM PAUSA (desligada a 04/12/2026)
 Para já é o administrador quem põe todas as peças (os parceiros podiam desistir por preguiça de as meter). O código fica pronto: para voltar a ligar, `kPartnersEnabled = true` em `lib/state/providers.dart`.
 - [x] Tipo de conta "parceiro" (`partners/{uid}`), escolha "Comprador / Parceiro" ao criar conta, pedido pendente e "Aprovar parceiros" para o administrador — feito a 04/12/2026 (regras publicadas).
@@ -84,14 +92,15 @@ Para já é o administrador quem põe todas as peças (os parceiros podiam desis
 - [x] **Animações** em botões, cartões, coração, saco, separadores e mudança de ecrã — feito a 04/12/2026.
 - [x] Site republicado com as animações — 04/12/2026.
 - [x] Ver as animações no Xiaomi. — testado a 04/12/2026 ✅
-- [ ] Pôr o campo `createdAt` (tipo data) nos 8 produtos do Firestore na consola, para "Novidades" usar datas reais (sem ele usa o id).
+- [x] Botão **"Pôr datas"** em "Gerir produtos" (aparece quando há produtos sem `createdAt`; usa as datas de `mock_products.dart`) — código feito a 04/12/2026.
+- [ ] Republicar o site, abrir "Gerir produtos" como administrador e carregar em **"Pôr datas"** (os 8 produtos ainda não têm data no Firestore).
 - [x] Mudar o `README.md` — feito a 04/12/2026 (o que faz, tecnologia, comandos, pastas, administrador).
 
 ## 🌐 Versão web
 - [x] **Publicar a versão web** — feito a 02/12/2026: https://wartry-115ea.web.app
 - [x] Republicar o site com o ícone e o splash novos — feito a 04/12/2026.
 - [x] Testar no site: criar conta, favoritos, carrinho e uma encomenda (no PC e no iPhone). — testado a 04/12/2026 ✅
-- [ ] Para atualizar o site depois de mudanças: `flutter build web` e depois `firebase.cmd deploy --only hosting` (no PowerShell usa `firebase.cmd`, não `firebase`).
+- [ ] Para atualizar o site depois de mudanças: `flutter build web --no-tree-shake-icons` (enquanto o Smart App Control bloquear o Flutter) e depois `firebase.cmd deploy --only hosting` (no PowerShell usa `firebase.cmd`, não `firebase`).
 - [ ] (Opcional) Endereço mais curto: criar um segundo site no Hosting, ex.: `wartry.web.app`, se o nome estiver livre.
 
 ## 🧰 Organização

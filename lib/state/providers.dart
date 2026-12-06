@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/order.dart';
 import '../models/product.dart';
+import '../models/size_profile.dart';
 import '../services/auth_service.dart';
 import '../services/cart_service.dart';
 import '../services/local_storage.dart';
@@ -262,6 +263,33 @@ final ordersProvider = FutureProvider<List<Order>>((ref) {
   if (uid == null) return Future.value(const <Order>[]);
   return ref.watch(orderServiceProvider).fetchOrders(uid);
 });
+
+// ---------------------------------------------------------------------------
+// Recomendador de tamanhos
+// ---------------------------------------------------------------------------
+
+/// Medidas do cliente. Com sessão vêm da conta e gravam-se lá; sem sessão
+/// ficam só enquanto a app está aberta (não se guardam no aparelho).
+class SizeProfileNotifier extends AsyncNotifier<SizeProfile?> {
+  @override
+  Future<SizeProfile?> build() async {
+    final uid = ref.watch(currentUserIdProvider);
+    if (uid == null) return null;
+    final data = await ref.watch(storageProvider).loadSizeProfile();
+    return data == null ? null : SizeProfile.fromMap(data);
+  }
+
+  Future<void> save(SizeProfile profile) async {
+    state = AsyncData(profile);
+    if (ref.read(currentUserIdProvider) == null) return;
+    await ref.read(storageProvider).saveSizeProfile(profile.toMap());
+  }
+}
+
+final sizeProfileProvider =
+    AsyncNotifierProvider<SizeProfileNotifier, SizeProfile?>(
+      SizeProfileNotifier.new,
+    );
 
 /// Se a conta com sessão é de administrador (falso sem sessão).
 final isAdminProvider = FutureProvider<bool>((ref) {

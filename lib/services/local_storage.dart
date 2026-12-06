@@ -20,6 +20,12 @@ abstract class LocalStorage {
   /// o ecrã "Entrar"). `null` se nunca ninguém entrou.
   Future<String?> loadLastEmail();
   Future<void> saveLastEmail(String email);
+
+  /// Medidas para o recomendador de tamanhos (ver `SizeProfile.toMap`).
+  /// São dados pessoais: só se guardam na conta (Firestore), nunca no
+  /// aparelho. `null` se ainda não há.
+  Future<Map<String, dynamic>?> loadSizeProfile();
+  Future<void> saveSizeProfile(Map<String, dynamic> data);
 }
 
 /// Guarda no próprio dispositivo com o pacote `shared_preferences`.
@@ -70,6 +76,13 @@ class SharedPrefsStorage implements LocalStorage {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_lastEmailKey, email);
   }
+
+  // As medidas só ficam na conta: no aparelho não se guardam.
+  @override
+  Future<Map<String, dynamic>?> loadSizeProfile() async => null;
+
+  @override
+  Future<void> saveSizeProfile(Map<String, dynamic> data) async {}
 }
 
 /// Guarda só na memória (útil nos testes).
@@ -99,4 +112,14 @@ class MemoryStorage implements LocalStorage {
 
   @override
   Future<void> saveLastEmail(String email) async => _lastEmail = email;
+
+  Map<String, dynamic>? _sizeProfile;
+
+  @override
+  Future<Map<String, dynamic>?> loadSizeProfile() async =>
+      _sizeProfile == null ? null : {..._sizeProfile!};
+
+  @override
+  Future<void> saveSizeProfile(Map<String, dynamic> data) async =>
+      _sizeProfile = {...data};
 }

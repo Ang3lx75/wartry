@@ -179,8 +179,7 @@ class Order {
 
   /// O cliente só cancela se estiver pendente e não estiver paga
   /// (as mesmas regras estão no `firestore.rules`).
-  bool get customerCanCancel =>
-      OrderStatus.customerCanCancel(status) && !paid;
+  bool get customerCanCancel => OrderStatus.customerCanCancel(status) && !paid;
 
   /// Texto do pagamento, ex.: "Cartão ou MB WAY (online) · Paga".
   String get paymentLabel {

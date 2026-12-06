@@ -84,6 +84,8 @@ Entradas antigas (23/11 a 25/11): [[Histórico - Arquivo]].
 
 - 💤 **Contas de parceiro desligadas** com o interruptor `kPartnersEnabled` (`lib/state/providers.dart`): sem escolha ao criar conta nem áreas de parceiro no Perfil; o código fica para voltar. Próximo: "Gerir produtos" pelo administrador. 80 testes passam. Site republicado.
 - 🛍️ **"Gerir produtos"** no Perfil (só administrador, `admin_products_screen.dart`): lista com interruptor "Na loja / Escondido", "Novo produto" e edição (nome, **descrição**, preço, categoria, tamanhos). Produto ganhou `description` e `hidden`; a loja não mostra os escondidos; o detalhe mostra a descrição. `firestore.rules`: só o administrador cria/edita produtos (ninguém apaga). 89 testes passam. Regras publicadas e site republicado.
+- 📅 "Gerir produtos" mostra "N produtos sem data → **Pôr datas**": grava `createdAt` com as datas dos produtos de exemplo (ou hoje). 90 testes passam.
+- 📏 **Recomendador de tamanhos** (05/12/2026): no detalhe do produto, "Qual é o meu tamanho?" pede altura e peso (ou peito e cintura em "Tenho as medidas"; pé em cm nos sapatos) e mostra "Recomendado para ti: M". Medidas guardadas só na conta (`users/{uid}/profile/sizes`). Ficheiros: `size_profile.dart`, `size_recommender.dart`, `size_finder_sheet.dart`. `flutter analyze` limpo; **testes por correr** — o Windows (Smart App Control) passou a bloquear o `flutter_tester.exe`.
 - 📄 **README.md** reescrito em português: o que a app faz, tecnologia, comandos, como publicar e organização das pastas.
 
 > Reconstruído a partir dos ficheiros do projeto — se faltar algo, acrescenta.

@@ -93,6 +93,30 @@ class FirestoreStorage implements LocalStorage {
     await _commit(batch);
   }
 
+  /// Medidas do recomendador: `users/{uid}/profile/sizes`.
+  DocumentReference<Map<String, dynamic>> get _sizes =>
+      _db.collection('users').doc(uid).collection('profile').doc('sizes');
+
+  @override
+  Future<Map<String, dynamic>?> loadSizeProfile() async {
+    try {
+      return (await _sizes.get()).data();
+    } catch (e) {
+      debugPrint('Não deu para ler as medidas: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<void> saveSizeProfile(Map<String, dynamic> data) async {
+    try {
+      // Sem merge: um campo apagado no formulário sai também da conta.
+      await _sizes.set({...data, 'updatedAt': FieldValue.serverTimestamp()});
+    } catch (e) {
+      debugPrint('Falhou gravar as medidas: $e');
+    }
+  }
+
   /// Sem rede, o Firestore guarda as alterações e envia-as mais tarde;
   /// um erro (ex.: regras) só fica no registo, não deita a app abaixo.
   Future<void> _commit(WriteBatch batch) async {

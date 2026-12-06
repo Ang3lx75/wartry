@@ -58,6 +58,7 @@ summary: Registo das escolhas feitas no projeto e o motivo.
 | 04/12/2026 | O parceiro **também compra** com a mesma conta; os 8 produtos atuais ficam do **administrador** | Menos código e o parceiro testa a loja como cliente; ele gere só as peças que criar |
 | 04/12/2026 | Tipo de conta escolhido ao **criar conta** (Comprador/Parceiro); "Parceiro" fica **pendente** até o administrador aprovar | Qualquer pessoa pode pedir, mas só pessoas aprovadas põem peças à venda |
 | 04/12/2026 | **Contas de parceiro desligadas** (`kPartnersEnabled = false`); o **administrador põe todas as peças** | Os parceiros podiam desistir por preguiça de meter as peças; o código fica pronto para voltar a ligar |
+| 05/12/2026 | Recomendador com **altura/peso e medidas opcionais**; medidas **só na conta** (nunca no aparelho) | Altura/peso é rápido; peito/cintura dão mais precisão; são dados pessoais, o utilizador quis na conta |
 | 04/12/2026 | Produtos **escondem-se** (`hidden`) em vez de se apagarem; ids novos = maior id + 1 | Apagar partia carrinhos e encomendas antigas; ids numéricos seguem os 8 atuais |
 
 > Quando tomarmos uma decisão nova, acrescenta-se aqui uma linha.

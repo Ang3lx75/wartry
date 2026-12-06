@@ -22,6 +22,21 @@ abstract class ProductService {
   Future<Product> saveProduct(Product product);
 }
 
+/// Põe `createdAt` nos produtos [undated]: a data do produto de exemplo
+/// com o mesmo id (os 8 iniciais, de 10/11 a 25/11/2026) ou, se não houver,
+/// a data de hoje.
+Future<void> fillMissingDates(
+  ProductService service,
+  Iterable<Product> undated,
+) async {
+  final mockDates = {for (final p in mockProducts) p.id: p.createdAt};
+  for (final p in undated) {
+    await service.saveProduct(
+      p.copyWith(createdAt: mockDates[p.id] ?? DateTime.now()),
+    );
+  }
+}
+
 /// Produtos falsos (`mock_products.dart`), em memória. Usado nos testes
 /// e quando o Firebase não está disponível.
 class MockProductService implements ProductService {

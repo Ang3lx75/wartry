@@ -69,6 +69,23 @@ void main() {
       expect((await service.fetchProducts()).length, 9);
     });
 
+    test('fillMissingDates usa as datas dos produtos de exemplo', () async {
+      const semData = Product(
+        id: '3',
+        name: 'Hoodie',
+        category: 'Hoodies',
+        price: 39.9,
+        sizes: ['M'],
+      );
+      final novo = semData.copyWith(id: '42');
+      final service = MockProductService([semData, novo]);
+
+      await fillMissingDates(service, [semData, novo]);
+      final all = await service.fetchProducts();
+      expect(all[0].createdAt, DateTime(2026, 11, 15)); // como no exemplo "3"
+      expect(all[1].createdAt, isNotNull); // sem exemplo: hoje
+    });
+
     test('editar troca o produto', () async {
       final service = MockProductService();
       final first = (await service.fetchProducts()).first;

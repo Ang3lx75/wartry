@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/product.dart';
+import '../services/size_recommender.dart';
 import '../state/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animations.dart';
 import '../widgets/product_card.dart' show productHeroTag;
+import '../widgets/size_finder_sheet.dart';
 
 /// Ecrã com os detalhes de um produto: imagem grande, preço,
 /// escolha do tamanho e botão para adicionar ao carrinho.
@@ -167,15 +169,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           ],
           const SizedBox(height: 24),
 
-          // Tamanhos
-          const Text(
-            'Tamanho',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.bege,
-            ),
+          // Tamanhos (+ "Qual é o meu tamanho?" nas peças com tamanhos)
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Tamanho',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.bege,
+                  ),
+                ),
+              ),
+              if (sizeKindOf(product) != SizeKind.none)
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: AppColors.bege),
+                  icon: const Icon(Icons.straighten, size: 18),
+                  label: const Text('Qual é o meu tamanho?'),
+                  onPressed: _openSizeFinder,
+                ),
+            ],
           ),
+          _buildRecommendation(product),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
@@ -233,6 +249,51 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 onPressed: _addToCart,
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Abre o formulário das medidas e escolhe logo o tamanho recomendado.
+  Future<void> _openSizeFinder() async {
+    final size = await showSizeFinder(context, widget.product);
+    if (size != null && mounted) setState(() => _selectedSize = size);
+  }
+
+  /// "Recomendado para ti: M (pela altura e peso)", se houver medidas.
+  Widget _buildRecommendation(Product product) {
+    final profile = ref.watch(sizeProfileProvider).value;
+    if (profile == null || profile.isEmpty) return const SizedBox.shrink();
+    final rec = recommendSize(product, profile);
+    if (rec == null) return const SizedBox.shrink();
+    final chosen = _selectedSize == rec.size;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Material(
+        color: AppColors.oliva,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+          child: Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: AppColors.bege, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Recomendado para ti: ${rec.size} (${rec.basis})'
+                  '${rec.note != null ? '\n${rec.note}' : ''}',
+                  style: const TextStyle(color: AppColors.bege),
+                ),
+              ),
+              if (!chosen)
+                TextButton(
+                  style: TextButton.styleFrom(foregroundColor: AppColors.bege),
+                  onPressed: () => setState(() => _selectedSize = rec.size),
+                  child: Text('Escolher ${rec.size}'),
+                ),
+            ],
           ),
         ),
       ),

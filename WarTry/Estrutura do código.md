@@ -30,6 +30,8 @@ lib/
 ├── screens/checkout_screen.dart → Finalizar compra (morada, pagamento na entrega ou online) e "Encomenda feita!"
 ├── screens/orders_screen.dart → As minhas encomendas (lista que abre com peças e morada)
 ├── screens/admin_orders_screen.dart → Gerir encomendas (só administrador): filtros por estado, mudar estado
+├── models/size_profile.dart + services/size_recommender.dart → medidas do cliente e regras do tamanho recomendado
+├── widgets/size_finder_sheet.dart → folha "Qual é o meu tamanho?" (abre no detalhe do produto)
 ├── screens/admin_products_screen.dart → Gerir produtos (só administrador): lista, esconder/mostrar, criar e editar
 ├── screens/partner_screen.dart → Os meus produtos (só parceiro, documento `partners/{uid}`); por agora vazio
 ├── screens/partner_requests_screen.dart → Aprovar parceiros (só administrador): aprovar/recusar pedidos
