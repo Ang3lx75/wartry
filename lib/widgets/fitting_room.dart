@@ -54,6 +54,9 @@ class _FittingRoomScreenState extends ConsumerState<FittingRoomScreen> {
   /// o volume.
   double _angle = -0.45;
 
+  /// Inclinação: > 0 vê-se de cima, < 0 de baixo (arrastar na vertical).
+  double _tilt = 0.12;
+
   /// O manequim só se refaz quando a peça, o tamanho ou as medidas mudam.
   Mannequin? _mannequin;
   Object? _mannequinKey;
@@ -76,11 +79,14 @@ class _FittingRoomScreenState extends ConsumerState<FittingRoomScreen> {
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onHorizontalDragUpdate: (d) =>
-                setState(() => _angle -= d.delta.dx * 0.012),
+            onPanUpdate: (d) => setState(() {
+              _angle -= d.delta.dx * 0.012;
+              // Quase de cima a quase de baixo (sem virar ao contrário)
+              _tilt = (_tilt + d.delta.dy * 0.01).clamp(-1.4, 1.4);
+            }),
             child: CustomPaint(
               key: const ValueKey('fitting-room-figure'),
-              painter: Mannequin3DPainter(_mannequin!, _angle),
+              painter: Mannequin3DPainter(_mannequin!, _angle, tilt: _tilt),
             ),
           ),
         ),
@@ -93,9 +99,12 @@ class _FittingRoomScreenState extends ConsumerState<FittingRoomScreen> {
             children: [
               Icon(Icons.threesixty, size: 18, color: AppColors.bege),
               SizedBox(width: 6),
-              Text(
-                'Arrasta para rodar',
-                style: TextStyle(fontSize: 12, color: AppColors.bege),
+              Flexible(
+                child: Text(
+                  'Arrasta para rodar em todas as direções',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: AppColors.bege),
+                ),
               ),
             ],
           ),

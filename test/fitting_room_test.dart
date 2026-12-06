@@ -94,10 +94,18 @@ void main() {
       );
 
       // Roda o manequim com o dedo
-      expect(find.text('Arrasta para rodar'), findsOneWidget);
+      expect(
+        find.text('Arrasta para rodar em todas as direções'),
+        findsOneWidget,
+      );
       await tester.drag(
         find.byKey(const ValueKey('fitting-room-figure')),
         const Offset(-150, 0),
+      );
+      await tester.pump();
+      await tester.drag(
+        find.byKey(const ValueKey('fitting-room-figure')),
+        const Offset(0, -300), // ver de baixo
       );
       await tester.pump();
 

@@ -364,13 +364,13 @@ class Mannequin {
     }
   }
 
-  /// Desenha em [size], rodado [angle] radianos (0 = de frente).
-  void paint(Canvas canvas, Size size, double angle) {
+  /// Desenha em [size], rodado [angle] radianos (0 = de frente) e visto de
+  /// cima ([tilt] > 0) ou de baixo ([tilt] < 0).
+  void paint(Canvas canvas, Size size, double angle, {double tilt = 0.12}) {
     final h = height;
     final k = size.height * 0.92 / h;
     final cx = size.width / 2;
     final top = size.height * 0.03;
-    const tilt = 0.12; // câmara um pouco acima
     final cosA = math.cos(angle), sinA = math.sin(angle);
     final cosT = math.cos(tilt), sinT = math.sin(tilt);
     final midY = h / 2;
@@ -388,26 +388,30 @@ class Mannequin {
       return _V(x, n.y * cosT + z * sinT, z * cosT - n.y * sinT);
     }
 
-    // Sombra no chão
+    // Sombra no chão (só quando a câmara está acima do chão)
     final floor = rot(_V(0, h, 0));
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(cx, top + floor.y * k),
-        width: 46 * k,
-        height: 46 * k * sinT * 1.6,
-      ),
-      Paint()..color = AppColors.oliva.withValues(alpha: 0.45),
-    );
+    if (tilt > 0.02) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx, top + floor.y * k),
+          width: 46 * k,
+          height: 46 * k * math.min(1.0, sinT * 1.6),
+        ),
+        Paint()..color = AppColors.oliva.withValues(alpha: 0.45),
+      );
+    }
 
     // Ordem das partes: pernas e braços de trás → capuz de trás → tronco
     // (corpo e depois roupa) → cabeça → braços da frente → capuz da frente.
     // Dentro de cada parte, face a face do mais longe para o mais perto.
+    // Vista de baixo: os pés ficam mais perto e a cabeça mais longe.
+    final fromBelow = tilt < -0.3;
     int layer(_Part p, double z) => switch (p.group) {
-      _Group.leg => 0,
-      _Group.arm => z < 0 ? 0 : 4,
+      _Group.leg => fromBelow ? 6 : 0,
+      _Group.arm => z < 0 ? (fromBelow ? 1 : 0) : 4,
       _Group.hood => z < 0 ? 1 : 5,
       _Group.torso => 2,
-      _Group.head => 3,
+      _Group.head => fromBelow ? 0 : 3,
     };
     final parts =
         [
@@ -456,13 +460,15 @@ class Mannequin {
 class Mannequin3DPainter extends CustomPainter {
   final Mannequin mannequin;
   final double angle;
+  final double tilt;
 
-  Mannequin3DPainter(this.mannequin, this.angle);
+  Mannequin3DPainter(this.mannequin, this.angle, {this.tilt = 0.12});
 
   @override
-  void paint(Canvas canvas, Size size) => mannequin.paint(canvas, size, angle);
+  void paint(Canvas canvas, Size size) =>
+      mannequin.paint(canvas, size, angle, tilt: tilt);
 
   @override
   bool shouldRepaint(Mannequin3DPainter old) =>
-      old.mannequin != mannequin || old.angle != angle;
+      old.mannequin != mannequin || old.angle != angle || old.tilt != tilt;
 }
