@@ -186,3 +186,138 @@ SizeRecommendation? _pick(
 /// "96 cm" ou "25,5 cm".
 String _cm(double v) =>
     '${v == v.roundToDouble() ? v.round() : v.toString().replaceAll('.', ',')} cm';
+
+// ---------------------------------------------------------------------------
+// Provador: como uma peça (fictícia) de um tamanho fica no corpo
+// ---------------------------------------------------------------------------
+
+/// Largura da peça no corpo.
+enum FitWidth { tight, good, loose }
+
+/// Comprimento da peça no corpo.
+enum FitLength { short, good, long }
+
+/// Medidas (em cm) do corpo e da peça usadas pelo provador para desenhar.
+class TryOn {
+  final SizeKind kind;
+  final String size;
+
+  /// Altura do corpo (175 se não for conhecida).
+  final double height;
+
+  /// Peito e cintura do corpo (medidos ou estimados pelo peso).
+  final double bodyChest;
+  final double bodyWaist;
+
+  /// Volta da peça: peito (parte de cima) ou cintura (calças).
+  final double garmentWidth;
+
+  /// Comprimento da peça: do ombro à bainha (cima) ou perna (calças).
+  final double garmentLength;
+
+  final FitWidth width;
+  final FitLength length;
+
+  const TryOn({
+    required this.kind,
+    required this.size,
+    required this.height,
+    required this.bodyChest,
+    required this.bodyWaist,
+    required this.garmentWidth,
+    required this.garmentLength,
+    required this.width,
+    required this.length,
+  });
+
+  bool get isTrousers => kind == SizeKind.trousers;
+
+  /// Ex.: "Fica bem · comprimento certo" ou "Apertadas · compridas".
+  String get summary {
+    final p = isTrousers; // calças: plural
+    final w = switch (width) {
+      FitWidth.tight => p ? 'Apertadas' : 'Apertada',
+      FitWidth.good => p ? 'Ficam bem' : 'Fica bem',
+      FitWidth.loose => p ? 'Largas' : 'Larga',
+    };
+    final l = switch (length) {
+      FitLength.short => p ? 'curtas' : 'curta',
+      FitLength.good => 'comprimento certo',
+      FitLength.long => p ? 'compridas' : 'comprida',
+    };
+    return '$w · $l';
+  }
+}
+
+/// Peito estimado pelo peso (segue os mesmos limites do recomendador:
+/// 52 kg ≈ 86 cm, 75 kg ≈ 102 cm, 99 kg ≈ 118 cm).
+double _estimateChest(double weight) => 50.6 + 0.68 * weight;
+
+/// Cintura estimada pelo peso e pela altura (igual às calças).
+double _estimateWaist(double weight, double height) =>
+    42 + 0.55 * weight - 0.1 * (height - 175);
+
+/// Como o tamanho [size] de [product] fica no corpo [m]. `null` se a peça
+/// não é de vestir (sapatos, "Único") ou se faltam medidas.
+///
+/// As peças são fictícias: tamanhos com as medidas habituais do mercado,
+/// iguais em todas as peças, até haver as medidas reais de cada uma.
+TryOn? tryOn(Product product, String size, SizeProfile m) {
+  final kind = sizeKindOf(product);
+  if (kind != SizeKind.letters && kind != SizeKind.trousers) return null;
+  if (missingMeasureFor(product, m) != null) return null;
+
+  final height = m.height ?? 175;
+  final weight = m.weight;
+  final chest = m.chest ?? (weight == null ? null : _estimateChest(weight));
+  final waist =
+      m.waist ?? (weight == null ? null : _estimateWaist(weight, height));
+
+  if (kind == SizeKind.letters) {
+    final i = _letters.indexOf(size.trim().toUpperCase());
+    if (i < 0 || chest == null) return null;
+    // Peça: M (i = 3) tem 108 cm de peito e 67,5 cm de comprimento
+    final garmentChest = 84.0 + 8 * i;
+    final garmentLength = 60 + 2.5 * i;
+    final ease = garmentChest - chest; // folga
+    final extra = garmentLength - 0.38 * height; // vs. o ideal
+    return TryOn(
+      kind: kind,
+      size: size,
+      height: height,
+      bodyChest: chest,
+      bodyWaist: waist ?? chest * 0.85,
+      garmentWidth: garmentChest,
+      garmentLength: garmentLength,
+      width: ease < 4
+          ? FitWidth.tight
+          : (ease > 16 ? FitWidth.loose : FitWidth.good),
+      length: extra < -5
+          ? FitLength.short
+          : (extra > 5 ? FitLength.long : FitLength.good),
+    );
+  }
+
+  final s = int.tryParse(size.trim());
+  if (s == null || waist == null) return null;
+  // Calças: 40 tem 82 cm de cintura e 81 cm de perna
+  final garmentWaist = 78.0 + 2 * (s - 38);
+  final garmentLength = 81 + 0.5 * (s - 40);
+  final ease = garmentWaist - waist;
+  final extra = garmentLength - 0.47 * height;
+  return TryOn(
+    kind: kind,
+    size: size,
+    height: height,
+    bodyChest: chest ?? waist / 0.85,
+    bodyWaist: waist,
+    garmentWidth: garmentWaist,
+    garmentLength: garmentLength,
+    width: ease < -2
+        ? FitWidth.tight
+        : (ease > 2 ? FitWidth.loose : FitWidth.good),
+    length: extra < -5
+        ? FitLength.short
+        : (extra > 5 ? FitLength.long : FitLength.good),
+  );
+}

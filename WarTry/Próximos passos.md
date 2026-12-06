@@ -56,7 +56,7 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 - [x] `firestore.rules`: só o administrador cria/edita `products` (ninguém apaga; esconde-se) — escrito a 04/12/2026.
 - [x] **Publicar as regras** e republicar o site com "Gerir produtos" — feito a 04/12/2026.
 - [ ] Testar no site/telemóvel: criar uma peça, editá-la, escondê-la e ver que some da loja.
-- [ ] **Fotos com Cloudinary**: criar conta grátis; o servidor no Netlify assina cada envio (segredo só no Netlify); a app envia a foto e guarda o link em `imageUrl`.
+- [ ] **Fotos com Cloudinary** (⏸️ as fotos reais só chegam depois de falar com os parceiros — 06/12/2026; o código pode ficar pronto antes): criar conta grátis; o servidor no Netlify assina cada envio (segredo só no Netlify); a app envia a foto e guarda o link em `imageUrl`.
 - [x] Site republicado sem a escolha "Comprador / Parceiro" — 04/12/2026.
 
 ## 📏 Recomendador de tamanhos — 05/12/2026
@@ -66,6 +66,10 @@ Ordem sugerida: primeiro o que é rápido e desbloqueia o resto.
 - [x] Site republicado com a correção da linha "Tamanho" — 06/12/2026.
 - [x] Site republicado com o recomendador — 06/12/2026.
 - [ ] Experimentar no site num hoodie, nas calças e nas sapatilhas.
+- [x] **Provador desenhado** — 06/12/2026: "Experimentar no provador" no detalhe (t-shirts, hoodies, calças); silhueta com as medidas + peça fictícia; trocar de tamanho mostra apertada/fica bem/larga e curta/comprida. 109 testes passam.
+- [x] Site republicado com o provador — 06/12/2026.
+- [ ] Experimentar o provador no telemóvel (t-shirt, hoodie e calças, trocar de tamanho).
+- [ ] Quando houver peças reais: medidas reais de cada peça (peito/comprimento) em vez das habituais do tamanho.
 - [ ] (Ideia) Afinar as tabelas com as medidas reais das peças (cada marca veste diferente).
 
 ## 💤 Conta de parceiro — EM PAUSA (desligada a 04/12/2026)

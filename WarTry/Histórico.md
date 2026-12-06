@@ -87,6 +87,7 @@ Entradas antigas (23/11 a 25/11): [[Histórico - Arquivo]].
 - 📅 "Gerir produtos" mostra "N produtos sem data → **Pôr datas**": grava `createdAt` com as datas dos produtos de exemplo (ou hoje). 90 testes passam.
 - 📏 **Recomendador de tamanhos** (05/12/2026): no detalhe do produto, "Qual é o meu tamanho?" pede altura e peso (ou peito e cintura em "Tenho as medidas"; pé em cm nos sapatos) e mostra "Recomendado para ti: M". Medidas guardadas só na conta (`users/{uid}/profile/sizes`). Ficheiros: `size_profile.dart`, `size_recommender.dart`, `size_finder_sheet.dart`. `flutter analyze` limpo; **testes por correr** — o Windows (Smart App Control) passou a bloquear o `flutter_tester.exe`.
 - 🧪 **06/12/2026**: Smart App Control desligado → `flutter test` volta a correr. Corrigido o detalhe: a linha "Tamanho" + "Qual é o meu tamanho?" saía do ecrã em telemóveis estreitos (agora `Wrap`, o botão desce de linha). **102 testes passam.** Site publicado com o recomendador (antes da correção). Commit `e7620b9`.
+- 🧍 **06/12/2026 — Provador desenhado** (`lib/widgets/fitting_room.dart`, regras `tryOn` em `size_recommender.dart`): silhueta desenhada pelas medidas, peça fictícia (t-shirt, hoodie com capuz/bolso, calças) nas cores da marca; trocar de tamanho mostra rugas se apertada, tecido amontoado se compridas. **109 testes passam** (`test/fitting_room_test.dart`).
 - 📄 **README.md** reescrito em português: o que a app faz, tecnologia, comandos, como publicar e organização das pastas.
 
 > Reconstruído a partir dos ficheiros do projeto — se faltar algo, acrescenta.

@@ -7,6 +7,7 @@ import '../state/providers.dart';
 import '../theme/app_colors.dart';
 import '../widgets/animations.dart';
 import '../widgets/product_card.dart' show productHeroTag;
+import '../widgets/fitting_room.dart';
 import '../widgets/size_finder_sheet.dart';
 
 /// Ecrã com os detalhes de um produto: imagem grande, preço,
@@ -192,6 +193,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 ),
             ],
           ),
+          if (hasFittingRoom(product))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: AppColors.bege),
+                icon: const Icon(Icons.accessibility_new, size: 18),
+                label: const Text('Experimentar no provador'),
+                onPressed: _openFittingRoom,
+              ),
+            ),
           _buildRecommendation(product),
           const SizedBox(height: 10),
           Wrap(
@@ -259,6 +270,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   /// Abre o formulário das medidas e escolhe logo o tamanho recomendado.
   Future<void> _openSizeFinder() async {
     final size = await showSizeFinder(context, widget.product);
+    if (size != null && mounted) setState(() => _selectedSize = size);
+  }
+
+  /// Abre o provador; o tamanho escolhido lá fica escolhido aqui.
+  Future<void> _openFittingRoom() async {
+    final size = await openFittingRoom(
+      context,
+      widget.product,
+      initialSize: _selectedSize,
+    );
     if (size != null && mounted) setState(() => _selectedSize = size);
   }
 
